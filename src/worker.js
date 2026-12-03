@@ -4,7 +4,10 @@ import {assess} from './risk.js';
 import {metadata} from './metadata.js';
 import {explain,aiConfigured} from './ai.js';
 import {challenge,authorizeInvocation,readDelivery,recordDelivery} from './marketplace.js';
-import {agentAddress,verifyAgent} from './agent-verify.js';
+import {agentAddress,verifyAgent,AGENT_GUARDIAN_VERSION} from './agent-verify.js';
+import {servePagesSite,siteAssetPath} from './site-routing.js';
+import {lookupNamedIdentity,NAME_PATTERN} from './site-identity.js';
+import {TOKENS} from './security/catalog.js';
 import {VERSION,SEMVER} from './version.js';
 import {isSecurityTool,parseSecurityQuery,securityRoutes,securityService,securityTools} from './security/service.js';
 
@@ -74,7 +77,26 @@ export function createWorker({createProvider=provider,readPosition=position,read
     const u=new URL(request.url),base=canonical(request,env);
     // When a canonical URL is configured, reject alternate-host requests.
     if(env.PUBLIC_BASE_URL&&u.origin!==base)return response(403,{error:'HOST_DENIED'});
+    const asset=env.ASSETS?siteAssetPath(request):null;
+    if(asset)return servePagesSite(request,env.ASSETS,asset);
+    if(request.method==='GET'&&u.pathname==='/v1/ui/config'){
+     let registryAddress=null;
+     try{registryAddress=agentAddress(env.AGENT_GUARDIAN_REGISTRY_ADDRESS);}catch{}
+     return response(200,{version:AGENT_GUARDIAN_VERSION,environment:'BSC_MAINNET',chainId:56,registryAddress,tokens:TOKENS});
+    }
     if(!await allowed(request,env,now()))return response(429,{error:'RATE_LIMIT'});
+    if(request.method==='GET'&&u.pathname==='/v1/ui/identity'){
+     const names=u.searchParams.getAll('name'), addresses=u.searchParams.getAll('address');
+     const name=names.length===1?names[0].toLowerCase():null;
+     let address;
+     try{
+      if(addresses.length>1||!NAME_PATTERN.test(name??''))throw new Error();
+      if(addresses.length)address=agentAddress(addresses[0]);
+     }catch{return response(400,{error:'INVALID_AGENT_INPUT'});}
+     if(!await allowAgentLookup(env,now()))return response(429,{error:'AGENT_VERIFY_RATE_LIMIT'});
+     const data=await lookupNamedIdentity({name,address},env,{now,fetcher:securityFetcher});
+     return response(data.verificationStatus==='unavailable'?503:200,data);
+    }
     if(request.method==='GET'&&u.pathname==='/v1/agent/verify'){
      const addresses=u.searchParams.getAll('address');
      let address;

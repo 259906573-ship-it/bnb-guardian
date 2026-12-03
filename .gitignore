@@ -22,3 +22,7 @@ work/
 # Hardhat build and compiler caches
 artifacts/
 cache/
+
+dist-web/
+playwright-report/
+test-results/

@@ -1,6 +1,6 @@
 {
   "name": "bnb-guardian",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "build:worker": "wrangler deploy --config wrangler.worker.json --dry-run --outdir dist-worker",
     "db:local": "wrangler d1 migrations apply MONITOR_DB --config wrangler.worker.json --local",
     "test:worker-live": "node scripts/worker-smoke.js",
-    "build:pages": "npm run build:worker && node scripts/build-pages.js",
+    "build:pages": "npm run build:web && npm run build:worker && node scripts/build-pages.js",
     "dev:pages": "wrangler pages dev dist-pages --port 8799",
     "preflight": "node scripts/preflight.js",
     "test:v003-live": "node scripts/local-v003-smoke.js",
@@ -24,7 +24,11 @@
     "test:all": "npm test && npm run test:contracts",
     "deploy:prepare": "npm run compile:contracts && node scripts/deploy/prepare.js",
     "export:abi": "npm run compile:contracts && node scripts/deploy/export-abi.js",
-    "demo:security": "node scripts/security/demo.js"
+    "demo:security": "node scripts/security/demo.js",
+    "build:web": "vite build --config web/vite.config.js",
+    "start:web": "npm run build:web && node src/server.js",
+    "start:web:demo": "npm run build:web && npm run compile:contracts && node scripts/web/demo-server.js",
+    "test:web": "npm run build:web && npm run compile:contracts && playwright test"
   },
   "dependencies": {
     "ethers": "6.17.0"
@@ -33,9 +37,12 @@
     "node": ">=22.13"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "5.3.0",
     "@openzeppelin/contracts": "5.6.1",
+    "@playwright/test": "1.58.2",
     "hardhat": "3.18.0",
     "solc": "0.8.34",
+    "vite": "8.4.1",
     "wrangler": "4.157.0"
   },
   "overrides": {

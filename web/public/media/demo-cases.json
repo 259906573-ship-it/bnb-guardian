@@ -1,0 +1,416 @@
+{
+  "environment": "LOCAL_MOCK",
+  "capturedAt": "2026-12-03T18:43:49.237Z",
+  "cases": {
+    "finite": {
+      "input": {
+        "walletAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "chainId": 31337,
+        "to": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "valueWei": "0",
+        "data": "0x095ea7b30000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa30000000000000000000000000000000000000000000000000000000000000019"
+      },
+      "result": {
+        "version": "V1.0.2",
+        "chainId": 31337,
+        "environment": "LOCAL_MOCK",
+        "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "valueWei": "0",
+        "method": {
+          "method": "APPROVE",
+          "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+          "symbol": "MOCK",
+          "counterparty": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+          "amountRaw": "25"
+        },
+        "decision": "ALLOW",
+        "riskLevel": "MEDIUM",
+        "checks": [
+          {
+            "code": "CHAIN",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "ACTIVE_POLICY",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "EXPECTED_POLICY",
+            "status": "PASS",
+            "evidence": {
+              "version": 1,
+              "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+            }
+          },
+          {
+            "code": "SINGLE_NATIVE_LIMIT",
+            "status": "PASS",
+            "evidence": {
+              "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+              "limitWei": "500"
+            }
+          },
+          {
+            "code": "DAILY_NATIVE_LIMIT",
+            "status": "NOT_APPLICABLE",
+            "evidence": {
+              "scope": "ZERO_NATIVE_VALUE_EXCLUDING_GAS"
+            }
+          },
+          {
+            "code": "SUPPORTED_METHOD",
+            "status": "PASS",
+            "evidence": {
+              "method": "APPROVE"
+            }
+          },
+          {
+            "code": "CONTRACT_TARGET_ALLOWLIST",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "UNLIMITED_APPROVAL",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "APPROVAL_HUMAN_REVIEW",
+            "status": "PASS",
+            "evidence": {
+              "required": true
+            }
+          },
+          {
+            "code": "SPENDER_SUPPORT",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "SPENDER_ALLOWLIST",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "ETH_CALL_SIMULATION",
+            "status": "PASS",
+            "evidence": null
+          }
+        ],
+        "reasons": [],
+        "reasonDetails": [],
+        "policyVersion": 1,
+        "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+        "simulated": true,
+        "simulation": "PASSED",
+        "blockNumber": 7,
+        "blockHash": "0xbb29008a09ad7b5b7fd056fb1ef3a7b68ff5e6a509cb4fcf625a703fef837df7",
+        "checkedAt": "2026-12-03T18:43:49.232Z",
+        "expiresAt": "2026-12-03T18:44:34.232Z",
+        "requiresHumanApproval": true,
+        "broadcast": false
+      }
+    },
+    "unlimited": {
+      "input": {
+        "walletAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "chainId": 31337,
+        "to": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "valueWei": "0",
+        "data": "0x095ea7b30000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "result": {
+        "version": "V1.0.2",
+        "chainId": 31337,
+        "environment": "LOCAL_MOCK",
+        "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "valueWei": "0",
+        "method": {
+          "method": "APPROVE",
+          "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+          "symbol": "MOCK",
+          "counterparty": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+          "amountRaw": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "decision": "DENY",
+        "riskLevel": "HIGH",
+        "checks": [
+          {
+            "code": "CHAIN",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "ACTIVE_POLICY",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "EXPECTED_POLICY",
+            "status": "PASS",
+            "evidence": {
+              "version": 1,
+              "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+            }
+          },
+          {
+            "code": "SINGLE_NATIVE_LIMIT",
+            "status": "PASS",
+            "evidence": {
+              "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+              "limitWei": "500"
+            }
+          },
+          {
+            "code": "DAILY_NATIVE_LIMIT",
+            "status": "NOT_APPLICABLE",
+            "evidence": {
+              "scope": "ZERO_NATIVE_VALUE_EXCLUDING_GAS"
+            }
+          },
+          {
+            "code": "SUPPORTED_METHOD",
+            "status": "PASS",
+            "evidence": {
+              "method": "APPROVE"
+            }
+          },
+          {
+            "code": "CONTRACT_TARGET_ALLOWLIST",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "UNLIMITED_APPROVAL",
+            "status": "FAIL",
+            "evidence": null
+          },
+          {
+            "code": "APPROVAL_HUMAN_REVIEW",
+            "status": "PASS",
+            "evidence": {
+              "required": true
+            }
+          },
+          {
+            "code": "SPENDER_SUPPORT",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "SPENDER_ALLOWLIST",
+            "status": "PASS",
+            "evidence": null
+          }
+        ],
+        "reasons": [
+          "UNLIMITED_APPROVAL"
+        ],
+        "reasonDetails": [
+          {
+            "code": "UNLIMITED_APPROVAL",
+            "zh": "请求授予无限额度，需要拒绝或取得进一步证据。",
+            "en": "The request grants unlimited approval and is denied or requires further evidence."
+          }
+        ],
+        "policyVersion": 1,
+        "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+        "simulated": false,
+        "simulation": "NOT_RUN",
+        "blockNumber": 7,
+        "blockHash": "0xbb29008a09ad7b5b7fd056fb1ef3a7b68ff5e6a509cb4fcf625a703fef837df7",
+        "checkedAt": "2026-12-03T18:43:49.230Z",
+        "expiresAt": "2026-12-03T18:44:34.230Z",
+        "requiresHumanApproval": true,
+        "broadcast": false
+      }
+    },
+    "unknown": {
+      "input": {
+        "walletAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "chainId": 31337,
+        "to": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "data": "0x12345678",
+        "valueWei": "0"
+      },
+      "result": {
+        "version": "V1.0.2",
+        "chainId": 31337,
+        "environment": "LOCAL_MOCK",
+        "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "to": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+        "valueWei": "0",
+        "method": {
+          "method": "UNKNOWN_CALL"
+        },
+        "decision": "DENY",
+        "riskLevel": "HIGH",
+        "checks": [
+          {
+            "code": "CHAIN",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "ACTIVE_POLICY",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "EXPECTED_POLICY",
+            "status": "PASS",
+            "evidence": {
+              "version": 1,
+              "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+            }
+          },
+          {
+            "code": "SINGLE_NATIVE_LIMIT",
+            "status": "PASS",
+            "evidence": {
+              "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+              "limitWei": "500"
+            }
+          },
+          {
+            "code": "DAILY_NATIVE_LIMIT",
+            "status": "NOT_APPLICABLE",
+            "evidence": {
+              "scope": "ZERO_NATIVE_VALUE_EXCLUDING_GAS"
+            }
+          },
+          {
+            "code": "UNKNOWN_CONTRACT_OR_CALL_FORBIDDEN",
+            "status": "FAIL",
+            "evidence": null
+          },
+          {
+            "code": "CONTRACT_TARGET_ALLOWLIST",
+            "status": "FAIL",
+            "evidence": null
+          }
+        ],
+        "reasons": [
+          "UNKNOWN_CONTRACT_OR_CALL_FORBIDDEN",
+          "CONTRACT_TARGET_ALLOWLIST"
+        ],
+        "reasonDetails": [
+          {
+            "code": "UNKNOWN_CONTRACT_OR_CALL_FORBIDDEN",
+            "zh": "策略禁止该未知合约或调用。",
+            "en": "The policy forbids this unknown contract or call."
+          },
+          {
+            "code": "CONTRACT_TARGET_ALLOWLIST",
+            "zh": "调用目标超出已登记的合约范围。",
+            "en": "The call target is outside the registered allowlist."
+          }
+        ],
+        "policyVersion": 1,
+        "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+        "simulated": false,
+        "simulation": "NOT_RUN",
+        "blockNumber": 7,
+        "blockHash": "0xbb29008a09ad7b5b7fd056fb1ef3a7b68ff5e6a509cb4fcf625a703fef837df7",
+        "checkedAt": "2026-12-03T18:43:49.237Z",
+        "expiresAt": "2026-12-03T18:44:34.237Z",
+        "requiresHumanApproval": true,
+        "broadcast": false
+      }
+    },
+    "daily": {
+      "input": {
+        "walletAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "chainId": 31337,
+        "to": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "data": "0x",
+        "valueWei": "1"
+      },
+      "result": {
+        "version": "V1.0.2",
+        "chainId": 31337,
+        "environment": "LOCAL_MOCK",
+        "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "to": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "valueWei": "1",
+        "method": {
+          "method": "NATIVE_TRANSFER"
+        },
+        "decision": "UNKNOWN",
+        "riskLevel": "UNKNOWN",
+        "checks": [
+          {
+            "code": "CHAIN",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "ACTIVE_POLICY",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "EXPECTED_POLICY",
+            "status": "PASS",
+            "evidence": {
+              "version": 1,
+              "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+            }
+          },
+          {
+            "code": "SINGLE_NATIVE_LIMIT",
+            "status": "PASS",
+            "evidence": {
+              "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+              "limitWei": "500"
+            }
+          },
+          {
+            "code": "DAILY_NATIVE_HISTORY_UNAVAILABLE",
+            "status": "UNKNOWN",
+            "evidence": {
+              "limitWei": "1000",
+              "completeHistory": false
+            }
+          },
+          {
+            "code": "SUPPORTED_METHOD",
+            "status": "PASS",
+            "evidence": {
+              "method": "NATIVE_TRANSFER"
+            }
+          },
+          {
+            "code": "ETH_CALL_SIMULATION",
+            "status": "PASS",
+            "evidence": null
+          }
+        ],
+        "reasons": [
+          "DAILY_NATIVE_HISTORY_UNAVAILABLE"
+        ],
+        "reasonDetails": [
+          {
+            "code": "DAILY_NATIVE_HISTORY_UNAVAILABLE",
+            "zh": "无法核对完整的每日 BNB 支出。",
+            "en": "Complete daily BNB spending evidence is unavailable."
+          }
+        ],
+        "policyVersion": 1,
+        "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+        "simulated": true,
+        "simulation": "PASSED",
+        "blockNumber": 7,
+        "blockHash": "0xbb29008a09ad7b5b7fd056fb1ef3a7b68ff5e6a509cb4fcf625a703fef837df7",
+        "checkedAt": "2026-12-03T18:43:49.233Z",
+        "expiresAt": "2026-12-03T18:44:34.233Z",
+        "requiresHumanApproval": true,
+        "broadcast": false
+      }
+    }
+  }
+}

@@ -1,13 +1,19 @@
-# Agent Guardian V1.0.1
+# Agent Guardian V1.0.2
 
-Phase 03 提供钱包扫描、确定性评分、交易预检查及 Agent MCP 接口。运行 `npm ci --ignore-scripts`、`npm run test:all` 和 `npm start`。Node.js 需要 22.13+。
+Phase 04 提供完整的中英文交互前端，复用 Chain 56 风险服务、链上 Passport/Policy 查询与 MCP，并保留 Chain 97 服务。
 
-- [阶段进度](docs/PROGRESS.md)
-- [HTTP API](docs/API_REFERENCE.md) · [评分与报告哈希](docs/SECURITY_SCORING.md)
-- [交易预检查](docs/TRANSACTION_PRECHECK.md) · [MCP](docs/MCP_INTEGRATION.md)
+```sh
+npm ci --ignore-scripts
+npm run start:web
+```
+
+默认在 `http://127.0.0.1:8797` 访问。另开终端运行 `npm run start:web:demo`，在 `http://127.0.0.1:8815` 体验和真实本地 Chain 31337 合约联动的演示。主网和本地演示使用独立环境标签。
+
+- [Phase 04 验收报告](docs/PHASE_04_REPORT.md) · [前端启动与集成](docs/PHASE_04_FRONTEND.md) · [阶段进度](docs/PROGRESS.md)
+- [HTTP API](docs/API_REFERENCE.md) · [评分与报告哈希](docs/SECURITY_SCORING.md) · [交易预检查](docs/TRANSACTION_PRECHECK.md) · [MCP](docs/MCP_INTEGRATION.md)
 - [架构](docs/ARCHITECTURE.md) · [官方钱包交互](docs/AGENT_ID_INTEGRATION.md) · [ABI 和部署准备](deployments/README.md)
 
-以下保留 V0.0.3 的 Chain 97 服务说明。线上状态以运行时证据为准。
+以下保留 V0.0.3 的 Chain 97 服务说明，线上状态以运行时证据为准。
 
 # BNB Guardian V0.0.3
 
