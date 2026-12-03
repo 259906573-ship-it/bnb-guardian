@@ -7,7 +7,7 @@ const REPORT_FIELDS = [
 ];
 const RISK_LEVELS = new Set(['low', 'medium', 'high', 'critical', 'unknown']);
 
-function canonicalJson(value) {
+export function canonicalJson(value) {
   if (value === null || typeof value === 'boolean' || typeof value === 'string') return JSON.stringify(value);
   if (typeof value === 'number' && Number.isSafeInteger(value)) return JSON.stringify(value);
   if (Array.isArray(value) && Object.keys(value).length === value.length) {

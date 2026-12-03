@@ -1,7 +1,7 @@
 import { Interface, ZeroAddress, getAddress } from 'ethers';
 import { rpcTransport } from './chain.js';
 
-export const AGENT_GUARDIAN_VERSION = 'V1.0.0';
+export const AGENT_GUARDIAN_VERSION = 'V1.0.1';
 export const AGENT_CHAIN_ID = 56;
 export const AGENT_ID_CONTRACT = getAddress('0x60b9262456de011f7d15a54cdd8c48baaa8b022f');
 export const BSC_MAINNET_RPC = 'https://bsc-dataseed.bnbchain.org';

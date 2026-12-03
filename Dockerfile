@@ -4,6 +4,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY src ./src
 COPY migrations ./migrations
+COPY deployments/AgentGuardianRegistry.abi.json ./deployments/AgentGuardianRegistry.abi.json
 COPY config/network.json ./config/network.json
 ENV HOST=0.0.0.0 PORT=8797
 RUN mkdir -p /app/work && chown node:node /app/work

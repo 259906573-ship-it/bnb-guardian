@@ -1,6 +1,6 @@
 {
   "name": "bnb-guardian",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,12 +18,13 @@
     "preflight": "node scripts/preflight.js",
     "test:v003-live": "node scripts/local-v003-smoke.js",
     "compile:contracts": "hardhat compile",
-    "test:contracts": "npm run compile:contracts && node --test test/contracts/registry.test.js",
+    "test:contracts": "npm run compile:contracts && node --test test/contracts/registry.test.js test/contracts/security-integration.test.js",
     "test:fork": "npm run compile:contracts && node --test test/contracts/fork.test.js",
     "test:legacy": "node --test test/ai-market.test.js test/prepare.test.js test/risk.test.js test/worker.test.js",
     "test:all": "npm test && npm run test:contracts",
     "deploy:prepare": "npm run compile:contracts && node scripts/deploy/prepare.js",
-    "export:abi": "npm run compile:contracts && node scripts/deploy/export-abi.js"
+    "export:abi": "npm run compile:contracts && node scripts/deploy/export-abi.js",
+    "demo:security": "node scripts/security/demo.js"
   },
   "dependencies": {
     "ethers": "6.17.0"

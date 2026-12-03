@@ -1,13 +1,13 @@
-# Agent Guardian V1.0.0
+# Agent Guardian V1.0.1
 
-Phase 02 实现 Chain 56 Agent Verify 和非托管 AgentGuardianRegistry。运行 `npm ci --ignore-scripts`、`npm run test:all` 和 `npm run export:abi` 验证本地构建。Node.js 需要 22.13+。使用 `npm start` 或 `node --env-file=.env src/server.js` 启动后，可以读取 `GET /v1/agent/verify?address=<wallet>`。
+Phase 03 提供钱包扫描、确定性评分、交易预检查及 Agent MCP 接口。运行 `npm ci --ignore-scripts`、`npm run test:all` 和 `npm start`。Node.js 需要 22.13+。
 
 - [阶段进度](docs/PROGRESS.md)
-- [架构与接口](docs/ARCHITECTURE.md)
-- [官方钱包交互](docs/AGENT_ID_INTEGRATION.md)
-- [ABI 和部署准备](deployments/README.md)
+- [HTTP API](docs/API_REFERENCE.md) · [评分与报告哈希](docs/SECURITY_SCORING.md)
+- [交易预检查](docs/TRANSACTION_PRECHECK.md) · [MCP](docs/MCP_INTEGRATION.md)
+- [架构](docs/ARCHITECTURE.md) · [官方钱包交互](docs/AGENT_ID_INTEGRATION.md) · [ABI 和部署准备](deployments/README.md)
 
-以下保留旧 BNB Guardian V0.0.3 的 Chain 97 服务说明。线上历史版本描述以旧交付时点为准，Phase 01 公网只读检查观察到正式端运行 V0.0.3。
+以下保留 V0.0.3 的 Chain 97 服务说明。线上状态以运行时证据为准。
 
 # BNB Guardian V0.0.3
 

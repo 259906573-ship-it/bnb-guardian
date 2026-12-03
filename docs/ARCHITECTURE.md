@@ -1,4 +1,4 @@
-# Agent Guardian V1.0.0 架构与接口
+# Agent Guardian V1.0.1 架构与接口
 
 ## 服务与存储
 
@@ -6,7 +6,11 @@ Node.js 和 Cloudflare Worker 共享 `src/worker.js`。本地存储用 SQLite，
 
 旧活动的 `GET /healthz` 继续返回 V0.0.3 的 `registered` 兼容字段，显式的 `legacyIdentity` 标记其属于 Chain 97 ERC-8004 配置状态。新版身份由 `GET /v1/agent/verify` 和合约分别校验。
 
-## HTTP 接口约定
+## Phase 03 实际接口
+
+扫描、护照、策略和预检查路径已接通。请按 [Phase 03 HTTP API](API_REFERENCE.md) 和 [当前报告规范](SECURITY_SCORING.md) 集成。下方保留 Phase 02 的原始接口基线与注册合约设计，供兼容对照。
+
+## Phase 02 HTTP 接口基线
 
 | 路径 | 状态 | 查询或请求 | 结果 |
 | --- | --- | --- | --- |

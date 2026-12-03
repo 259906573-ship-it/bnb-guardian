@@ -1,0 +1,668 @@
+{
+  "environment": "LOCAL_MOCK",
+  "chainId": 31337,
+  "report": {
+    "schemaVersion": "1.0.0",
+    "version": "V1.0.1",
+    "environment": "LOCAL_MOCK",
+    "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "chainId": 31337,
+    "agentIdentity": {
+      "sourceContract": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "hasAgentId": true,
+      "agentIdBalance": "1",
+      "agentName": null,
+      "status": "HOLDER"
+    },
+    "blockNumber": 5,
+    "blockHash": "0xf2103d572e71d87b3996edc58656e9cba256ca1752d432bba08c1e107de28b4b",
+    "scannedAt": "2026-12-03T18:20:15.363Z",
+    "ruleVersion": 1,
+    "coverage": {
+      "status": "INSUFFICIENT_COVERAGE",
+      "assets": {
+        "native": true,
+        "tokenAddresses": [
+          "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+        ],
+        "source": null
+      },
+      "approvals": {
+        "pairs": [
+          {
+            "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+            "spender": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+            "support": "supported"
+          }
+        ],
+        "historicalDiscovery": false,
+        "sources": []
+      },
+      "defi": {
+        "markets": [],
+        "sources": []
+      },
+      "exposure": null,
+      "dimensions": [
+        {
+          "name": "approvals",
+          "weight": 40,
+          "status": "KNOWN",
+          "deduction": 0
+        },
+        {
+          "name": "defi",
+          "weight": 30,
+          "status": "UNKNOWN",
+          "deduction": null
+        },
+        {
+          "name": "policy",
+          "weight": 20,
+          "status": "KNOWN",
+          "deduction": 10
+        },
+        {
+          "name": "exposure",
+          "weight": 10,
+          "status": "UNKNOWN",
+          "deduction": null
+        }
+      ]
+    },
+    "assets": [
+      {
+        "symbol": "BNB",
+        "decimals": 18,
+        "address": null,
+        "balanceRaw": "9999999969509847547708",
+        "priceUsd": null,
+        "error": null
+      },
+      {
+        "address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "symbol": "MOCK",
+        "decimals": 18,
+        "metadataVerified": true,
+        "balanceRaw": "100000000000000000000",
+        "priceUsd": null,
+        "error": null
+      }
+    ],
+    "approvals": [
+      {
+        "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "spender": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "name": "Local test spender",
+        "support": "supported",
+        "code": "CONTRACT",
+        "knownHighRisk": false,
+        "allowanceRaw": "50",
+        "unlimited": false,
+        "relationship": "WITHIN_BALANCE",
+        "error": null
+      }
+    ],
+    "defiPositions": [
+      {
+        "protocol": "VENUS_CORE",
+        "status": "UNAVAILABLE",
+        "sourceContract": null,
+        "oracle": null,
+        "sources": [],
+        "markets": [],
+        "unsupportedEnteredMarkets": [],
+        "liquidityStatus": "UNKNOWN",
+        "liquidityUsdWad": null,
+        "protocolShortfallUsdWad": null,
+        "liquidationRisk": "UNKNOWN",
+        "collateralUsdWad": null,
+        "weightedCollateralUsdWad": null,
+        "debtUsdWad": null,
+        "coverageRatioWad": null,
+        "blockNumber": 5,
+        "updatedAt": "2026-12-03T18:20:20.000Z",
+        "warning": "NO_LOCAL_VENUS_FIXTURE"
+      }
+    ],
+    "policyStatus": {
+      "status": "NOT_REGISTERED",
+      "sourceContract": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+      "record": null,
+      "error": null
+    },
+    "unknownData": [
+      {
+        "scope": "wallet.assets_outside_catalog",
+        "reason": "NO_WALLET_WIDE_INDEX"
+      },
+      {
+        "scope": "wallet.authorization_pairs_outside_catalog",
+        "reason": "NO_APPROVAL_HISTORY_INDEX"
+      },
+      {
+        "scope": "wallet.asset_prices",
+        "reason": "NO_SPOT_PRICE_FEED"
+      },
+      {
+        "scope": "wallet.defi_outside_core_markets",
+        "reason": "SCOPED_VENUS_ADAPTER"
+      },
+      {
+        "scope": "venus",
+        "reason": "NO_LOCAL_VENUS_FIXTURE"
+      },
+      {
+        "scope": "exposure",
+        "reason": "NO_REVIEWED_EXPOSURE_LIST"
+      }
+    ],
+    "findings": [
+      {
+        "dimension": "policy",
+        "code": "POLICY_NOT_REGISTERED",
+        "severity": "MEDIUM",
+        "penalty": 10,
+        "subject": "REGISTRY",
+        "evidence": {}
+      }
+    ],
+    "securityScore": null,
+    "riskLevel": "UNKNOWN",
+    "confidenceLevel": "INSUFFICIENT_COVERAGE",
+    "observedSeverity": "MEDIUM",
+    "reportHash": "0xdeec494cfdb84e9b99fe36bd039761169e308a55db6c5a42994068d13feab009",
+    "explanation": {
+      "locale": "zh",
+      "mode": "rules-only",
+      "aiError": null,
+      "authority": "explanation-only",
+      "reportHash": "0xdeec494cfdb84e9b99fe36bd039761169e308a55db6c5a42994068d13feab009",
+      "items": [
+        {
+          "code": "POLICY_NOT_REGISTERED",
+          "text": "未发现该地址已登记的策略。可先明确允许的合约、额度和人工确认条件。"
+        },
+        {
+          "code": "SCORE_UNAVAILABLE",
+          "text": "关键维度数据不足，总分暂不可用，请优先补齐未知项。"
+        },
+        {
+          "code": "COVERAGE_LIMITED",
+          "text": "查询仅覆盖列出的代币、授权对象和协议市场，其他风险未知。"
+        }
+      ]
+    }
+  },
+  "passport": {
+    "version": "V1.0.1",
+    "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "chainId": 31337,
+    "environment": "LOCAL_MOCK",
+    "blockNumber": 7,
+    "blockHash": "0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a",
+    "checkedAt": "2026-12-03T18:20:15.383Z",
+    "status": "ACTIVE",
+    "sourceContract": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+    "error": null,
+    "record": {
+      "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "reportHash": "0xdeec494cfdb84e9b99fe36bd039761169e308a55db6c5a42994068d13feab009",
+      "ruleVersion": 1,
+      "scanBlock": 5,
+      "validUntil": 1796322315,
+      "createdAt": 1796322021,
+      "updatedAt": 1796322021,
+      "issuer": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "issuerEpoch": "0",
+      "revoked": false,
+      "reportType": "SELF_REPORTED",
+      "valid": true,
+      "reportContentVerified": false
+    },
+    "expectedReportHashMatches": true
+  },
+  "policy": {
+    "version": "V1.0.1",
+    "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "chainId": 31337,
+    "environment": "LOCAL_MOCK",
+    "blockNumber": 7,
+    "blockHash": "0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a",
+    "checkedAt": "2026-12-03T18:20:15.385Z",
+    "status": "ACTIVE",
+    "sourceContract": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+    "error": null,
+    "record": {
+      "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "version": 1,
+      "updatedAt": 1796322022,
+      "disabled": false,
+      "active": true,
+      "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+      "hashVerified": true,
+      "settings": {
+        "dailyLimitWei": "1000",
+        "perTransactionLimitWei": "500",
+        "effectiveAt": 0,
+        "requiresHumanConfirmation": true,
+        "blockUnknownContracts": true,
+        "blockUnlimitedApprovals": true,
+        "allowedTargets": [
+          "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+          "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+        ]
+      }
+    }
+  },
+  "deny": {
+    "version": "V1.0.1",
+    "chainId": 31337,
+    "environment": "LOCAL_MOCK",
+    "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "valueWei": "0",
+    "method": {
+      "method": "APPROVE",
+      "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "symbol": "MOCK",
+      "counterparty": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "amountRaw": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+    },
+    "decision": "DENY",
+    "riskLevel": "HIGH",
+    "checks": [
+      {
+        "code": "CHAIN",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "ACTIVE_POLICY",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "EXPECTED_POLICY",
+        "status": "PASS",
+        "evidence": {
+          "version": 1,
+          "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+        }
+      },
+      {
+        "code": "SINGLE_NATIVE_LIMIT",
+        "status": "PASS",
+        "evidence": {
+          "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+          "limitWei": "500"
+        }
+      },
+      {
+        "code": "DAILY_NATIVE_LIMIT",
+        "status": "NOT_APPLICABLE",
+        "evidence": {
+          "scope": "ZERO_NATIVE_VALUE_EXCLUDING_GAS"
+        }
+      },
+      {
+        "code": "SUPPORTED_METHOD",
+        "status": "PASS",
+        "evidence": {
+          "method": "APPROVE"
+        }
+      },
+      {
+        "code": "CONTRACT_TARGET_ALLOWLIST",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "UNLIMITED_APPROVAL",
+        "status": "FAIL",
+        "evidence": null
+      },
+      {
+        "code": "APPROVAL_HUMAN_REVIEW",
+        "status": "PASS",
+        "evidence": {
+          "required": true
+        }
+      },
+      {
+        "code": "SPENDER_SUPPORT",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "SPENDER_ALLOWLIST",
+        "status": "PASS",
+        "evidence": null
+      }
+    ],
+    "reasons": [
+      "UNLIMITED_APPROVAL"
+    ],
+    "reasonDetails": [
+      {
+        "code": "UNLIMITED_APPROVAL",
+        "zh": "请求授予无限额度，需要拒绝或取得进一步证据。",
+        "en": "The request grants unlimited approval and is denied or requires further evidence."
+      }
+    ],
+    "policyVersion": 1,
+    "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+    "simulated": false,
+    "simulation": "NOT_RUN",
+    "blockNumber": 7,
+    "blockHash": "0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a",
+    "checkedAt": "2026-12-03T18:20:15.387Z",
+    "expiresAt": "2026-12-03T18:21:00.387Z",
+    "requiresHumanApproval": true,
+    "broadcast": false
+  },
+  "allow": {
+    "version": "V1.0.1",
+    "chainId": 31337,
+    "environment": "LOCAL_MOCK",
+    "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "valueWei": "0",
+    "method": {
+      "method": "APPROVE",
+      "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "symbol": "MOCK",
+      "counterparty": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "amountRaw": "25"
+    },
+    "decision": "ALLOW",
+    "riskLevel": "MEDIUM",
+    "checks": [
+      {
+        "code": "CHAIN",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "ACTIVE_POLICY",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "EXPECTED_POLICY",
+        "status": "PASS",
+        "evidence": {
+          "version": 1,
+          "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+        }
+      },
+      {
+        "code": "SINGLE_NATIVE_LIMIT",
+        "status": "PASS",
+        "evidence": {
+          "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+          "limitWei": "500"
+        }
+      },
+      {
+        "code": "DAILY_NATIVE_LIMIT",
+        "status": "NOT_APPLICABLE",
+        "evidence": {
+          "scope": "ZERO_NATIVE_VALUE_EXCLUDING_GAS"
+        }
+      },
+      {
+        "code": "SUPPORTED_METHOD",
+        "status": "PASS",
+        "evidence": {
+          "method": "APPROVE"
+        }
+      },
+      {
+        "code": "CONTRACT_TARGET_ALLOWLIST",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "UNLIMITED_APPROVAL",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "APPROVAL_HUMAN_REVIEW",
+        "status": "PASS",
+        "evidence": {
+          "required": true
+        }
+      },
+      {
+        "code": "SPENDER_SUPPORT",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "SPENDER_ALLOWLIST",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "ETH_CALL_SIMULATION",
+        "status": "PASS",
+        "evidence": null
+      }
+    ],
+    "reasons": [],
+    "reasonDetails": [],
+    "policyVersion": 1,
+    "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+    "simulated": true,
+    "simulation": "PASSED",
+    "blockNumber": 7,
+    "blockHash": "0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a",
+    "checkedAt": "2026-12-03T18:20:15.389Z",
+    "expiresAt": "2026-12-03T18:21:00.389Z",
+    "requiresHumanApproval": true,
+    "broadcast": false
+  },
+  "unknown": {
+    "version": "V1.0.1",
+    "chainId": 31337,
+    "environment": "LOCAL_MOCK",
+    "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "to": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "valueWei": "1",
+    "method": {
+      "method": "NATIVE_TRANSFER"
+    },
+    "decision": "UNKNOWN",
+    "riskLevel": "UNKNOWN",
+    "checks": [
+      {
+        "code": "CHAIN",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "ACTIVE_POLICY",
+        "status": "PASS",
+        "evidence": null
+      },
+      {
+        "code": "EXPECTED_POLICY",
+        "status": "PASS",
+        "evidence": {
+          "version": 1,
+          "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+        }
+      },
+      {
+        "code": "SINGLE_NATIVE_LIMIT",
+        "status": "PASS",
+        "evidence": {
+          "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+          "limitWei": "500"
+        }
+      },
+      {
+        "code": "DAILY_NATIVE_HISTORY_UNAVAILABLE",
+        "status": "UNKNOWN",
+        "evidence": {
+          "limitWei": "1000",
+          "completeHistory": false
+        }
+      },
+      {
+        "code": "SUPPORTED_METHOD",
+        "status": "PASS",
+        "evidence": {
+          "method": "NATIVE_TRANSFER"
+        }
+      },
+      {
+        "code": "ETH_CALL_SIMULATION",
+        "status": "PASS",
+        "evidence": null
+      }
+    ],
+    "reasons": [
+      "DAILY_NATIVE_HISTORY_UNAVAILABLE"
+    ],
+    "reasonDetails": [
+      {
+        "code": "DAILY_NATIVE_HISTORY_UNAVAILABLE",
+        "zh": "无法核对完整的每日 BNB 支出。",
+        "en": "Complete daily BNB spending evidence is unavailable."
+      }
+    ],
+    "policyVersion": 1,
+    "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+    "simulated": true,
+    "simulation": "PASSED",
+    "blockNumber": 7,
+    "blockHash": "0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a",
+    "checkedAt": "2026-12-03T18:20:15.390Z",
+    "expiresAt": "2026-12-03T18:21:00.390Z",
+    "requiresHumanApproval": true,
+    "broadcast": false
+  },
+  "mcp": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"version\": \"V1.0.1\",\n  \"chainId\": 31337,\n  \"environment\": \"LOCAL_MOCK\",\n  \"walletAddress\": \"0x70997970c51812dc3a010c7d01b50e0d17dc79c8\",\n  \"to\": \"0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\",\n  \"valueWei\": \"0\",\n  \"method\": {\n    \"method\": \"APPROVE\",\n    \"token\": \"0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\",\n    \"symbol\": \"MOCK\",\n    \"counterparty\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3\",\n    \"amountRaw\": \"115792089237316195423570985008687907853269984665640564039457584007913129639935\"\n  },\n  \"decision\": \"DENY\",\n  \"riskLevel\": \"HIGH\",\n  \"checks\": [\n    {\n      \"code\": \"CHAIN\",\n      \"status\": \"PASS\",\n      \"evidence\": null\n    },\n    {\n      \"code\": \"ACTIVE_POLICY\",\n      \"status\": \"PASS\",\n      \"evidence\": null\n    },\n    {\n      \"code\": \"EXPECTED_POLICY\",\n      \"status\": \"PASS\",\n      \"evidence\": {\n        \"version\": 1,\n        \"hash\": \"0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03\"\n      }\n    },\n    {\n      \"code\": \"SINGLE_NATIVE_LIMIT\",\n      \"status\": \"PASS\",\n      \"evidence\": {\n        \"scope\": \"BNB_NATIVE_VALUE_EXCLUDING_GAS\",\n        \"limitWei\": \"500\"\n      }\n    },\n    {\n      \"code\": \"DAILY_NATIVE_LIMIT\",\n      \"status\": \"NOT_APPLICABLE\",\n      \"evidence\": {\n        \"scope\": \"ZERO_NATIVE_VALUE_EXCLUDING_GAS\"\n      }\n    },\n    {\n      \"code\": \"SUPPORTED_METHOD\",\n      \"status\": \"PASS\",\n      \"evidence\": {\n        \"method\": \"APPROVE\"\n      }\n    },\n    {\n      \"code\": \"CONTRACT_TARGET_ALLOWLIST\",\n      \"status\": \"PASS\",\n      \"evidence\": null\n    },\n    {\n      \"code\": \"UNLIMITED_APPROVAL\",\n      \"status\": \"FAIL\",\n      \"evidence\": null\n    },\n    {\n      \"code\": \"APPROVAL_HUMAN_REVIEW\",\n      \"status\": \"PASS\",\n      \"evidence\": {\n        \"required\": true\n      }\n    },\n    {\n      \"code\": \"SPENDER_SUPPORT\",\n      \"status\": \"PASS\",\n      \"evidence\": null\n    },\n    {\n      \"code\": \"SPENDER_ALLOWLIST\",\n      \"status\": \"PASS\",\n      \"evidence\": null\n    }\n  ],\n  \"reasons\": [\n    \"UNLIMITED_APPROVAL\"\n  ],\n  \"reasonDetails\": [\n    {\n      \"code\": \"UNLIMITED_APPROVAL\",\n      \"zh\": \"请求授予无限额度，需要拒绝或取得进一步证据。\",\n      \"en\": \"The request grants unlimited approval and is denied or requires further evidence.\"\n    }\n  ],\n  \"policyVersion\": 1,\n  \"policyHash\": \"0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03\",\n  \"simulated\": false,\n  \"simulation\": \"NOT_RUN\",\n  \"blockNumber\": 7,\n  \"blockHash\": \"0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a\",\n  \"checkedAt\": \"2026-12-03T18:20:15.392Z\",\n  \"expiresAt\": \"2026-12-03T18:21:00.392Z\",\n  \"requiresHumanApproval\": true,\n  \"broadcast\": false\n}"
+        }
+      ],
+      "structuredContent": {
+        "version": "V1.0.1",
+        "chainId": 31337,
+        "environment": "LOCAL_MOCK",
+        "walletAddress": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "valueWei": "0",
+        "method": {
+          "method": "APPROVE",
+          "token": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+          "symbol": "MOCK",
+          "counterparty": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+          "amountRaw": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "decision": "DENY",
+        "riskLevel": "HIGH",
+        "checks": [
+          {
+            "code": "CHAIN",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "ACTIVE_POLICY",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "EXPECTED_POLICY",
+            "status": "PASS",
+            "evidence": {
+              "version": 1,
+              "hash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03"
+            }
+          },
+          {
+            "code": "SINGLE_NATIVE_LIMIT",
+            "status": "PASS",
+            "evidence": {
+              "scope": "BNB_NATIVE_VALUE_EXCLUDING_GAS",
+              "limitWei": "500"
+            }
+          },
+          {
+            "code": "DAILY_NATIVE_LIMIT",
+            "status": "NOT_APPLICABLE",
+            "evidence": {
+              "scope": "ZERO_NATIVE_VALUE_EXCLUDING_GAS"
+            }
+          },
+          {
+            "code": "SUPPORTED_METHOD",
+            "status": "PASS",
+            "evidence": {
+              "method": "APPROVE"
+            }
+          },
+          {
+            "code": "CONTRACT_TARGET_ALLOWLIST",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "UNLIMITED_APPROVAL",
+            "status": "FAIL",
+            "evidence": null
+          },
+          {
+            "code": "APPROVAL_HUMAN_REVIEW",
+            "status": "PASS",
+            "evidence": {
+              "required": true
+            }
+          },
+          {
+            "code": "SPENDER_SUPPORT",
+            "status": "PASS",
+            "evidence": null
+          },
+          {
+            "code": "SPENDER_ALLOWLIST",
+            "status": "PASS",
+            "evidence": null
+          }
+        ],
+        "reasons": [
+          "UNLIMITED_APPROVAL"
+        ],
+        "reasonDetails": [
+          {
+            "code": "UNLIMITED_APPROVAL",
+            "zh": "请求授予无限额度，需要拒绝或取得进一步证据。",
+            "en": "The request grants unlimited approval and is denied or requires further evidence."
+          }
+        ],
+        "policyVersion": 1,
+        "policyHash": "0x7842a0e57076487fe48141415b16ce209331c5c0d91620fa7863202e7c140d03",
+        "simulated": false,
+        "simulation": "NOT_RUN",
+        "blockNumber": 7,
+        "blockHash": "0x8a1b30d487621bdec87bd4efec1a960aa07d14235e92bc25d8e29692e9c6bc8a",
+        "checkedAt": "2026-12-03T18:20:15.392Z",
+        "expiresAt": "2026-12-03T18:21:00.392Z",
+        "requiresHumanApproval": true,
+        "broadcast": false
+      }
+    }
+  },
+  "hypotheticalApprovalsBroadcast": false,
+  "localPassportAndPolicyWritten": true
+}

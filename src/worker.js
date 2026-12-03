@@ -6,6 +6,7 @@ import {explain,aiConfigured} from './ai.js';
 import {challenge,authorizeInvocation,readDelivery,recordDelivery} from './marketplace.js';
 import {agentAddress,verifyAgent} from './agent-verify.js';
 import {VERSION,SEMVER} from './version.js';
+import {isSecurityTool,parseSecurityQuery,securityRoutes,securityService,securityTools} from './security/service.js';
 
 const DEFAULT_WALLET='0x9F81A9588c310b90A0636E8D2fb31523a57fbaDC';
 const STALE_MS=180000;
@@ -43,7 +44,7 @@ function canonical(request,env){const url=new URL(env.PUBLIC_BASE_URL||new URL(r
 const card=(base,env,active)=>metadata(base,env,active);
 
 // Dependency injection is used only by tests. Production always uses the real RPC.
-export function createWorker({createProvider=provider,readPosition=position,readBlock=atBlock,lookupAgent=verifyAgent,now=Date.now}={}){
+export function createWorker({createProvider=provider,readPosition=position,readBlock=atBlock,lookupAgent=verifyAgent,runSecurity=securityService,securityFetcher=fetch,modelFetcher=fetch,now=Date.now}={}){
  const makeProvider=env=>createProvider(env.RPC_URL||network.rpcUrl,{maxCalls:45});
  async function monitor(env,scheduledTime){
   if(!env.MONITOR_DB)throw new Error('MONITOR_DB_REQUIRED');
@@ -82,6 +83,15 @@ export function createWorker({createProvider=provider,readPosition=position,read
      const data=await lookupAgent(address,{rpcUrl:env.AGENT_MAINNET_RPC_URL,now});
      const status={invalid_address:400,unavailable:503}[data.verificationStatus]??200;
      return response(status,data);
+    }
+    if(Object.hasOwn(securityRoutes,u.pathname)){
+     const [method,name]=securityRoutes[u.pathname];
+     if(request.method!==method)return response(405,{error:'METHOD_NOT_ALLOWED'});
+     let input;
+     try{input=method==='GET'?parseSecurityQuery(u.searchParams):JSON.parse(await boundedBody(request));}
+     catch(error){return response(error.message==='BODY_TOO_LARGE'?413:400,{error:'INVALID_AGENT_INPUT'});}
+     const result=await runSecurity(name,input,env,{now,fetcher:securityFetcher,modelFetcher,authorization:request.headers.get('Authorization')});
+     return response(result.status,result.data);
     }
     if(request.method==='GET'&&u.pathname==='/healthz'){
      let beat=null;try{beat=await readBeat(env.MONITOR_DB);}catch{return response(503,{version:VERSION,error:'MONITOR_STORAGE_UNAVAILABLE',transactionsSent:0});}
@@ -132,10 +142,15 @@ export function createWorker({createProvider=provider,readPosition=position,read
      if(x.id===undefined)return new Response(null,{status:202});
      let result;
      if(x.method==='initialize')result={protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'bnb-guardian',version:SEMVER}};
-     else if(x.method==='tools/list')result={tools};
+     else if(x.method==='tools/list')result={tools:[...tools,...securityTools]};
      else if(x.method==='tools/call'&&x.params?.name==='venus_position'){
       try{result={content:[{type:'text',text:json(await report(env,x.params.arguments?.account))}]};}
       catch{return response(200,{jsonrpc:'2.0',id:x.id,result:{isError:true,content:[{type:'text',text:'POSITION_OR_CHAIN_UNAVAILABLE'}]}});}
+     }else if(x.method==='tools/call'&&isSecurityTool(x.params?.name)){
+      const value=await runSecurity(x.params.name,x.params.arguments,env,{
+       now,fetcher:securityFetcher,modelFetcher,lookupAgent,strict:true,authorization:request.headers.get('Authorization')
+      });
+      result={content:[{type:'text',text:json(value.data)}],...(value.status>=400?{isError:true}:{structuredContent:value.data})};
      }else return response(200,{jsonrpc:'2.0',id:x.id,error:{code:-32601,message:'Method not found'}});
      return response(200,{jsonrpc:'2.0',id:x.id,result});
     }
