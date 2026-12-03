@@ -1,4 +1,30 @@
-# Agent Guardian V1.0.1 开发进度
+# Agent Guardian V1.0.2 开发进度
+
+2026 年 12 月 4 日，北京时间。分支 `agent-guardian-v1`，Phase 04 实现 Commit `5d61900bdabb667a03167b0c8da98999e4959073`。验收见 [Phase 04 报告](PHASE_04_REPORT.md)。
+
+| 任务 | 状态 | 验收 |
+| --- | --- | --- |
+| 04.01 首页与品牌 | DONE | 八页面入口、自建 Landing、授权小创品牌图、favicon、PWA 资源 |
+| 04.02 身份验证 | DONE | BSC 主网真实地址和 .ai 关联实测；名称单查保护钱包地址 |
+| 04.03 Dashboard | DONE | 从实际扫描与本地 Registry 读回，支持空分、异常及复查 |
+| 04.04 Agent Scan | DONE | 真实 BSC 查询、覆盖、风险详情、规则降级和 JSON 下载 |
+| 04.05 Passport | DONE | 本地记录读回、摘要验证、更新草稿和分享图片 |
+| 04.06 Policy | DONE | 链上读取、复算策略摘要、交互编辑和未签名操作 |
+| 04.07 Precheck | DONE | 两种模式、四个演示、三态判断和有效期 |
+| 04.08 Developers | DONE | 四类可复制接入示例及 MCP 实际调用 |
+| 04.09 钱包流程 | DONE | 官方 App、CLI 预览及本人确认指引；实际主网写入另行验收 |
+| 04.10 Node / Cloudflare | DONE | 隔离 Workerd 和 Node 验收；生产保持原状 |
+| 04.11 双语和移动端 | DONE | EN/简中，375、390、768、1024、1440 px 自动检查 |
+| 04.12 前端安全 | DONE | CSP、XSS 转义、超时、状态隔离和未部署状态验证 |
+| 04.13 四条产品路径 | DONE | 真实 BSC 只读、本地合约和 MCP 安全决策 |
+| 04.14 测试与截图 | DONE | 原有 68/68，Chrome Playwright 8/8；9 张运行截图及 1 张分享卡 |
+| 04.15 GitHub 同步 | BLOCKED | HTTPS 写入凭据缺失，本地提交、截图和完整 Git bundle 已保存 |
+| 04.15 存量环境问题 | BLOCKED | BSC Fork 归档、Hardhat 开发审计项和全新 Docker 镜像构建仍待验证 |
+| Phase 05 主网完整联调 | TODO | 须确认部署和真实钱包操作权限 |
+
+备份 `.git/bnb-guardian-phase01-phase04.bundle`，可运行 `git bundle verify` 校验。
+
+## Phase 03 历史记录
 
 2026 年 12 月 4 日，北京时间。分支 `agent-guardian-v1`，Phase 03 实现 Commit `44b4e0cf4d7054abcce3221fc487c17c512cd730`。验收见 [Phase 03 报告](PHASE_03_REPORT.md)。
 
