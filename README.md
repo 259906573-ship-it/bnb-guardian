@@ -1,3 +1,14 @@
+# Agent Guardian V1.0.0
+
+Phase 02 实现 Chain 56 Agent Verify 和非托管 AgentGuardianRegistry。运行 `npm ci --ignore-scripts`、`npm run test:all` 和 `npm run export:abi` 验证本地构建。Node.js 需要 22.13+。使用 `npm start` 或 `node --env-file=.env src/server.js` 启动后，可以读取 `GET /v1/agent/verify?address=<wallet>`。
+
+- [阶段进度](docs/PROGRESS.md)
+- [架构与接口](docs/ARCHITECTURE.md)
+- [官方钱包交互](docs/AGENT_ID_INTEGRATION.md)
+- [ABI 和部署准备](deployments/README.md)
+
+以下保留旧 BNB Guardian V0.0.3 的 Chain 97 服务说明。线上历史版本描述以旧交付时点为准，Phase 01 公网只读检查观察到正式端运行 V0.0.3。
+
 # BNB Guardian V0.0.3
 
 独立的 Venus Core BSC Testnet（Chain 97）风险监控与用户确认偿债 Agent。**V0.0.3 是本地开发/验收版本；正式云端仍运行 V0.0.2。**

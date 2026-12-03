@@ -3,7 +3,8 @@ import {provider,atBlock,position,json,network} from './chain.js';
 import {assess} from './risk.js';
 import {metadata} from './metadata.js';
 import {explain,aiConfigured} from './ai.js';
-import {challenge,authorizeInvocation,recordDelivery} from './marketplace.js';
+import {challenge,authorizeInvocation,readDelivery,recordDelivery} from './marketplace.js';
+import {agentAddress,verifyAgent} from './agent-verify.js';
 import {VERSION,SEMVER} from './version.js';
 
 const DEFAULT_WALLET='0x9F81A9588c310b90A0636E8D2fb31523a57fbaDC';
@@ -23,6 +24,12 @@ async function allowed(request,env,time){
  const row=await env.MONITOR_DB.prepare('INSERT INTO request_limits(ip_hash,bucket,hits) VALUES(?,?,1) ON CONFLICT(ip_hash,bucket) DO UPDATE SET hits=hits+1 RETURNING hits').bind(key,bucket).first();
  return row?.hits<=60;
 }
+async function allowAgentLookup(env,time){
+ if(!env.MONITOR_DB)throw new Error('RATE_STORAGE_REQUIRED');
+ const bucket=Math.floor(time/60000);
+ const row=await env.MONITOR_DB.prepare('INSERT INTO request_limits(ip_hash,bucket,hits) VALUES(?,?,1) ON CONFLICT(ip_hash,bucket) DO UPDATE SET hits=hits+1 WHERE hits < ? RETURNING hits').bind('agent-verify-global',bucket,90).first();
+ return Boolean(row);
+}
 async function boundedBody(request){
  const reader=request.body?.getReader();if(!reader)throw new Error('EMPTY_BODY');
  const chunks=[];let size=0;for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();throw new Error('BODY_TOO_LARGE');}chunks.push(value);}
@@ -36,7 +43,7 @@ function canonical(request,env){const url=new URL(env.PUBLIC_BASE_URL||new URL(r
 const card=(base,env,active)=>metadata(base,env,active);
 
 // Dependency injection is used only by tests. Production always uses the real RPC.
-export function createWorker({createProvider=provider,readPosition=position,readBlock=atBlock,now=Date.now}={}){
+export function createWorker({createProvider=provider,readPosition=position,readBlock=atBlock,lookupAgent=verifyAgent,now=Date.now}={}){
  const makeProvider=env=>createProvider(env.RPC_URL||network.rpcUrl,{maxCalls:45});
  async function monitor(env,scheduledTime){
   if(!env.MONITOR_DB)throw new Error('MONITOR_DB_REQUIRED');
@@ -67,18 +74,29 @@ export function createWorker({createProvider=provider,readPosition=position,read
     // When a canonical URL is configured, reject alternate-host requests.
     if(env.PUBLIC_BASE_URL&&u.origin!==base)return response(403,{error:'HOST_DENIED'});
     if(!await allowed(request,env,now()))return response(429,{error:'RATE_LIMIT'});
+    if(request.method==='GET'&&u.pathname==='/v1/agent/verify'){
+     const addresses=u.searchParams.getAll('address');
+     let address;
+     try{address=agentAddress(addresses.length===1?addresses[0]:null);}catch{}
+     if(address&&!await allowAgentLookup(env,now()))return response(429,{error:'AGENT_VERIFY_RATE_LIMIT'});
+     const data=await lookupAgent(address,{rpcUrl:env.AGENT_MAINNET_RPC_URL,now});
+     const status={invalid_address:400,unavailable:503}[data.verificationStatus]??200;
+     return response(status,data);
+    }
     if(request.method==='GET'&&u.pathname==='/healthz'){
      let beat=null;try{beat=await readBeat(env.MONITOR_DB);}catch{return response(503,{version:VERSION,error:'MONITOR_STORAGE_UNAVAILABLE',transactionsSent:0});}
      const p=makeProvider(env);let block;
      try{block=await readBlock(p);}finally{p.destroy();}
-     const ok=fresh(beat,now());return response(ok?200:503,{name:'BNB Guardian',version:VERSION,chainId:97,runtime:'cloudflare-workers',rpc:{ok:true,block:block.number},monitor:beat||{ok:false,error:'NO_SCHEDULED_RUN'},monitorFresh:ok,execution:'user-confirmation-required',registered:!!env.AGENT_ID,aiConfigured:aiConfigured(env),transactionsSent:0});
+     const ok=fresh(beat,now());return response(ok?200:503,{name:'BNB Guardian',version:VERSION,chainId:97,runtime:'cloudflare-workers',rpc:{ok:true,block:block.number},monitor:beat||{ok:false,error:'NO_SCHEDULED_RUN'},monitorFresh:ok,execution:'user-confirmation-required',registered:!!env.AGENT_ID,legacyIdentity:{chainId:97,standard:'ERC-8004',configured:!!env.AGENT_ID},aiConfigured:aiConfigured(env),transactionsSent:0});
     }
     if(request.method==='GET'&&['/agent-registration.json','/.well-known/agent-registration.json','/.well-known/agent-card.json'].includes(u.pathname))return response(200,card(base,env,fresh(await readBeat(env.MONITOR_DB),now())));
     if(request.method==='GET'&&u.pathname==='/v1/position')return response(200,await report(env,u.searchParams.get('account')));
     if(request.method==='GET'&&u.pathname==='/v1/watch'){
      if(!env.MONITOR_DB)return response(503,{error:'MONITOR_DB_REQUIRED'});
-     const beat=await readBeat(env.MONITOR_DB),rows=await env.MONITOR_DB.prepare('SELECT observed_at,payload FROM monitored_positions ORDER BY account').all();
-     const ok=fresh(beat,now());return response(ok?200:503,{version:VERSION,monitor:beat,monitorFresh:ok,positions:(rows.results||[]).map(row=>({observedAt:row.observed_at,data:JSON.parse(row.payload),stale:now()-row.observed_at>=STALE_MS}))});
+     const beat=await readBeat(env.MONITOR_DB),ok=fresh(beat,now());
+     if(env.PUBLIC_WATCH_DETAILS==='false')return response(ok?200:503,{version:VERSION,monitor:beat,monitorFresh:ok});
+     const rows=await env.MONITOR_DB.prepare('SELECT observed_at,payload FROM monitored_positions ORDER BY account').all();
+     return response(ok?200:503,{version:VERSION,monitor:beat,monitorFresh:ok,positions:(rows.results||[]).map(row=>({observedAt:row.observed_at,data:JSON.parse(row.payload),stale:now()-row.observed_at>=STALE_MS}))});
     }
     if(request.method==='GET'&&u.pathname==='/v1/marketplace/challenge'){
      const expiresAt=Math.floor(now()/1000)+300;
@@ -100,8 +118,9 @@ export function createWorker({createProvider=provider,readPosition=position,read
      }
      const p=makeProvider(env);let auth;
      try{auth=await authorizeInvocation(p,x,env,base,now());}catch{return response(403,{error:'HIRE_OR_SIGNATURE_NOT_VALID'});}finally{p.destroy();}
-     const data=await report(env,auth.subscriber),delivery=await recordDelivery(env.MONITOR_DB,auth,data,now());
-     return response(200,{version:VERSION,...data,delivery});
+     const previous=await readDelivery(env.MONITOR_DB,auth.deliveryId);
+     const {report:deliveredReport,...delivery}=previous??await recordDelivery(env.MONITOR_DB,auth,await report(env,auth.subscriber),now());
+     return response(200,{version:VERSION,...deliveredReport,delivery});
     }
     if(request.method==='POST'&&u.pathname==='/mcp'){
      // Read a bounded stream, including when Content-Length is omitted.

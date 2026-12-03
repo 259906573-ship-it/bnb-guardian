@@ -56,7 +56,11 @@ export async function prepareRepay(p,{borrower,payer,market,capRaw,thresholds}) 
    if(balance<chosen.amountRaw)throw new Error('INSUFFICIENT_TOKEN_BALANCE');
    if(allowance<chosen.amountRaw){
      // No unlimited approval; this is a separate user confirmation before repayment.
-     return {...envelope('approve-exact-amount',payer,token,new Interface(erc20Abi).encodeFunctionData('approve',[market,chosen.amountRaw]),0n,block),spender:market,amountRaw:chosen.amountRaw,next:'Re-run prepareRepay after approval is confirmed. This approval is not a qualifying risk-management action.'};
+     const tokenInterface=new Interface(erc20Abi);
+     const approval=envelope('approve-exact-amount',payer,token,tokenInterface.encodeFunctionData('approve',[market,chosen.amountRaw]),0n,block);
+     const simulated=await simulateIntent(p,approval);
+     if(simulated.simulationResult!=='0x'&&!tokenInterface.decodeFunctionResult('approve',simulated.simulationResult)[0])throw new Error('APPROVAL_SIMULATION_ERROR');
+     return {...simulated,spender:market,amountRaw:chosen.amountRaw,next:'Re-run prepareRepay after approval is confirmed. This approval is not a qualifying risk-management action.'};
    }
    data=new Interface(vTokenAbi).encodeFunctionData('repayBorrowBehalf(address,uint256)',[borrower,chosen.amountRaw]);
  }

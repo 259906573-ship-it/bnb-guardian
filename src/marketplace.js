@@ -52,9 +52,22 @@ export async function authorizeInvocation(p,input,env,base,now=Date.now()){
  if(lower(s.subscriber)===lower(listing.owner)||lower(s.subscriber)===lower(listing.agentWallet))throw new Error('SELF_HIRE_DENIED');
  return {...auth,subId:String(input.subId),listingId:String(s.listingId),subscriber:getAddress(s.subscriber),agentId:String(listing.erc8004AgentId),observedBlock:b.number};
 }
+function deliveryResult(deliveryId,row){
+ return {deliveryId,resultHash:row.result_hash,report:JSON.parse(row.payload).report,recorded:true,completion:'DELIVERED_REPORT_ONLY; onchain claim and organizer review still required',transactionsSent:0};
+}
+
+export async function readDelivery(db,deliveryId){
+ if(!db)throw new Error('DELIVERY_STORAGE_REQUIRED');
+ const row=await db.prepare('SELECT result_hash,payload FROM service_deliveries WHERE delivery_id=?').bind(deliveryId).first();
+ return row?deliveryResult(deliveryId,row):null;
+}
+
 export async function recordDelivery(db,auth,report,now=Date.now()){
  if(!db)throw new Error('DELIVERY_STORAGE_REQUIRED');
  const resultHash=keccak256(toUtf8Bytes(json(report)));
- await db.prepare('INSERT INTO service_deliveries(delivery_id,sub_id,subscriber,agent_id,delivered_at,result_hash,payload) VALUES(?,?,?,?,?,?,?) ON CONFLICT(delivery_id) DO NOTHING').bind(auth.deliveryId,auth.subId,auth.subscriber,auth.agentId,now,resultHash,json({auth,report})).run();
- return {deliveryId:auth.deliveryId,resultHash,recorded:true,completion:'DELIVERED_REPORT_ONLY; onchain claim and organizer review still required',transactionsSent:0};
+ const inserted=await db.prepare('INSERT INTO service_deliveries(delivery_id,sub_id,subscriber,agent_id,delivered_at,result_hash,payload) VALUES(?,?,?,?,?,?,?) ON CONFLICT(delivery_id) DO NOTHING RETURNING result_hash,payload').bind(auth.deliveryId,auth.subId,auth.subscriber,auth.agentId,now,resultHash,json({auth,report})).first();
+ if(inserted)return deliveryResult(auth.deliveryId,inserted);
+ const existing=await readDelivery(db,auth.deliveryId);
+ if(!existing)throw new Error('DELIVERY_STORAGE_UNAVAILABLE');
+ return existing;
 }
