@@ -1,4 +1,29 @@
-# Agent Guardian V1.0.0 开发进度
+# Agent Guardian V1.0.1 开发进度
+
+2026 年 12 月 4 日，北京时间。分支 `agent-guardian-v1`，Phase 03 实现 Commit `44b4e0cf4d7054abcce3221fc487c17c512cd730`。验收见 [Phase 03 报告](PHASE_03_REPORT.md)。
+
+| 任务 | 状态 | 验收 |
+| --- | --- | --- |
+| 03.01 主网余额与元数据 | DONE | 真实 Chain 56 样本读取 BNB、WBNB、USDT、USDC |
+| 03.02 当前授权风险 | DONE | 实测 5 组 Token/Spender，本地用例覆盖额度正常、无限和已归零 |
+| 03.03 Venus 主网 | DONE | 真实主网无仓位、官方 oracle 一致；Mock 验证协议缺口与覆盖率 |
+| 03.04 确定性评分 | DONE | 40/30/20/10 权重；未知时总分为空，仍显示可证实的风险 |
+| 03.05 报告哈希与 Passport 草稿 | DONE | 主网报告复算、本地哈希写入及篡改检测通过 |
+| 03.06 AI 解释 | DONE | 实际 Ollama 通过，中英模板和模型故障回退通过；OpenAI 使用现有显式付费配置 |
+| 03.07 交易预检查 | DONE | ALLOW、DENY、UNKNOWN 三态实测；日额度累计缺失时保留 UNKNOWN |
+| 03.08 Passport / Policy | DONE | 本地 EDR 写入、HTTP 读回、策略摘要和预检查联调；Chain 56 未部署状态明确 |
+| 03.09 MCP | DONE | 五个只读工具、Schema 和 Agent 无限授权拒绝演示 |
+| 03.10 测试与安全验收 | DONE | 68/68，其中原 51/51。真实主网读取与本地合约写入分开 |
+| 03.11 本地备份与审计 | DONE | Phase 01–03 Git bundle，生产依赖扫描 0 项 |
+| 03.11 GitHub 和归档 Fork | BLOCKED | 缺少远端写入凭据；历史状态探测无兼容的可用公开归档节点 |
+| 03.11 Hardhat 剩余审计项 | BLOCKED | 3 个开发链高危条目，最新兼容版本仍要求 Zod 3 |
+| 03.12 API 与场景交付 | DONE | 文档、真实摘录、Mock 响应和可重复脚本 |
+| 主网合约部署及真实钱包写入 | TODO | 待负责人授权与钱包配合 |
+| Phase 04 前端和小创图标 | TODO | 界面和图标按下一阶段范围实施 |
+
+备份 `.git/bnb-guardian-phase01-phase03.bundle`，可运行 `git bundle verify` 校验。
+
+## Phase 02 历史记录
 
 截至 2026 年 12 月 4 日，北京时间。分支 `agent-guardian-v1`，代码提交 `54f05bf92f0f5879b271b9b00d06d86fbc23ecb1`。完整验收见 [Phase 02 报告](PHASE_02_REPORT.md)。
 
