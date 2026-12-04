@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MaxUint256 } from 'ethers';
+import { artifacts } from 'hardhat';
+import { runtimeMatches } from '../../scripts/deploy/frozen-registry.js';
 import { localSecurityFixture } from '../../scripts/security/local-demo.js';
 import { verifyReportHash } from '../../src/security/report.js';
+
+test('deployed Registry runtime matches its template and rejects code outside the expected immutable slots',async t=>{
+ const fixture=await localSecurityFixture();
+ t.after(fixture.close);
+ const artifact=await artifacts.readArtifact('AgentGuardianRegistry');
+ const code=await fixture.registry.runner.provider.getCode(fixture.registry.target);
+ assert.equal(runtimeMatches(code,artifact.deployedBytecode,artifact.immutableReferences),true);
+ const changed=code.slice(0,-2)+(code.endsWith('00')?'01':'00');
+ assert.equal(runtimeMatches(changed,artifact.deployedBytecode,artifact.immutableReferences),false);
+ assert.equal(runtimeMatches('0x',artifact.deployedBytecode,artifact.immutableReferences),false);
+});
 
 test('local chain scan, self-reported passport, policy hash, Allow/Deny/Unknown and MCP follow one workflow',async t=>{
   const fixture=await localSecurityFixture();
