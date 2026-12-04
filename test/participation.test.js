@@ -4,6 +4,9 @@ import { Interface } from 'ethers';
 import abi from '../deployments/AgentGuardianRegistry.abi.json' with {type:'json'};
 import { AGENT_ID_CONTRACT } from '../src/agent-verify.js';
 import { collectParticipation } from '../scripts/security/participation.js';
+import { localStore } from '../src/local-store.js';
+import { createWorker } from '../src/worker.js';
+import { PARTICIPATION_KEY,participationSummary } from '../src/participation-stats.js';
 
 const registry='0x'+'1'.repeat(40), agent='0x'+'2'.repeat(40), digest='0x'+'f'.repeat(64);
 const iface=new Interface(abi);
@@ -60,4 +63,30 @@ test('missing historical Agent ID evidence is kept unknown',async()=>{
  assert.equal(report.eligibleAgentIdCandidates,0);
  assert.equal(report.membershipUnknown,1);
  assert.equal(report.completeMembershipEvidence,false);
+});
+
+test('public stats use only mainnet aggregates for the configured registry',async t=>{
+ const db=localStore(':memory:');
+ t.after(()=>db.close());
+ const now=Date.parse(interval.end)+1000;
+ const worker=createWorker({now:()=>now});
+ const get=address=>worker.fetch(new Request('https://guardian.example/v1/agent/stats'),
+   {MONITOR_DB:db,AGENT_GUARDIAN_REGISTRY_ADDRESS:address});
+ let response=await get();
+ let data=await response.json();
+ assert.equal(data.status,'NOT_DEPLOYED');
+ assert.equal(data.uniqueVerifiedAgentIdAddresses,null);
+ assert.equal((await (await get(registry)).json()).status,'AWAITING_INDEX');
+ const report=await collectParticipation(interval,mock(56,true));
+ const row={...participationSummary(report,now),privateEvidence:report.evidence};
+ db.prepare('INSERT INTO monitor_state(name,observed_at,payload) VALUES(?,?,?)').bind(PARTICIPATION_KEY,now,JSON.stringify(row)).run();
+ data=await (await get(registry)).json();
+ assert.equal(data.status,'PARTIAL');
+ assert.equal(data.uniquePassportAddresses,1);
+ assert.equal(data.unknownAgentIdAddresses,1);
+ assert.equal(data.lastIndexedBlock,20);
+ assert.equal(Object.hasOwn(data,'privateEvidence'),false);
+ response=await get(agent);
+ assert.equal(response.status,503);
+ assert.equal((await response.json()).uniquePassportAddresses,null);
 });

@@ -31,6 +31,7 @@ await Promise.all([
  writeFile(join(target,'registry-standard-input.json'),standard),
  writeFile(join(target,'AgentGuardianRegistry.abi.json'),encode(artifact.abi)),
  writeFile(join(target,'registry-creation-bytecode.hex'),artifact.bytecode+'\n'),
+ writeFile(join(target,'registry-runtime-template.hex'),artifact.deployedBytecode+'\n'),
  writeFile(join(target,'registry-manifest.json'),encode(manifest))
 ]);
 console.log(encode({...manifest,creationBytecodeSize:getBytes(artifact.bytecode).length}));

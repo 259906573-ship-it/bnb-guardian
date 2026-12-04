@@ -8,6 +8,7 @@ import {agentAddress,verifyAgent,AGENT_GUARDIAN_VERSION} from './agent-verify.js
 import {servePagesSite,siteAssetPath} from './site-routing.js';
 import {lookupNamedIdentity,NAME_PATTERN} from './site-identity.js';
 import {TOKENS} from './security/catalog.js';
+import {readParticipationStats} from './participation-stats.js';
 import {VERSION,SEMVER} from './version.js';
 import {isSecurityTool,parseSecurityQuery,securityRoutes,securityService,securityTools} from './security/service.js';
 
@@ -94,6 +95,10 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
       publicPassportOrigin:registryAddress?publicPassportOrigin(env,base):null,tokens:TOKENS});
     }
     if(!await allowed(request,env,now()))return response(429,{error:'RATE_LIMIT'});
+    if(request.method==='GET'&&u.pathname==='/v1/agent/stats'){
+     const data=await readParticipationStats(env,now());
+     return response(data.status==='UNAVAILABLE'?503:200,data);
+    }
     if(request.method==='GET'&&u.pathname==='/v1/ui/identity'){
      const names=u.searchParams.getAll('name'), addresses=u.searchParams.getAll('address');
      const name=names.length===1?names[0].toLowerCase():null;

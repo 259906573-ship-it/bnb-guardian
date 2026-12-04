@@ -1,6 +1,6 @@
-# Agent Guardian V1.0.3
+# Agent Guardian V1.0.4
 
-[Phase 05 & 06 验收](docs/PHASE_05_06_REPORT.md) · [V1.0.3 发布候选](docs/MAINNET_RELEASE_CANDIDATE.md)
+[Phase 06.5 发布验收](docs/PHASE_06_5_REPORT.md) · [发布和回滚](docs/MAINNET_RELEASE_CANDIDATE.md) · [安全边界](docs/PHASE_06_5_SECURITY.md)
 
 Phase 04 提供完整的中英文交互前端，复用 Chain 56 风险服务、链上 Passport/Policy 查询与 MCP，并保留 Chain 97 服务。
 

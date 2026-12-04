@@ -1,11 +1,14 @@
 import { ContractFactory, formatEther, toQuantity } from 'ethers';
-import { artifacts } from 'hardhat';
 import { AGENT_CHAIN_ID, AGENT_GUARDIAN_VERSION, AGENT_ID_CONTRACT, BSC_MAINNET_RPC, agentAddress } from '../../src/agent-verify.js';
 import { json, network, rpcTransport } from '../../src/chain.js';
+import { readFrozenRegistry } from './frozen-registry.js';
 
 try {
   const [flag, selected, ...extra] = process.argv.slice(2);
-  if (flag !== '--chain' || !['56', '97'].includes(selected) || extra.length) throw new Error('USE_--chain_56_OR_97');
+  if (flag !== '--chain' || !['56', '97'].includes(selected) ||
+      (extra.length && !(selected === '56' && extra.length === 2 && extra[0] === '--artifacts' && extra[1]))) {
+    throw new Error('USE_--chain_56_OR_97');
+  }
 
   const chainId = Number(selected);
   const mainnet = chainId === AGENT_CHAIN_ID;
@@ -18,7 +21,8 @@ try {
 
   const code = await rpc.request({ method: 'eth_getCode', params: [identity, 'latest'] });
   if (!/^0x(?:[0-9a-f]{2})+$/i.test(code)) throw new Error('IDENTITY_CONTRACT_HAS_NO_CODE');
-  const { abi, bytecode } = await artifacts.readArtifact('AgentGuardianRegistry');
+  const { abi, bytecode } = extra.length ? await readFrozenRegistry(extra[1]) :
+    await (await import('hardhat')).artifacts.readArtifact('AgentGuardianRegistry');
   const { data } = await new ContractFactory(abi, bytecode).getDeployTransaction(identity, owner);
   const tx = { from, data, value: '0x0' };
   const gasEstimate = BigInt(await rpc.request({ method: 'eth_estimateGas', params: [tx] }));
@@ -32,6 +36,7 @@ try {
     tx: { ...tx, chainId, gasLimit: toQuantity(gasLimit) },
     gasEstimate, gasPriceWei, estimatedFeeBNB: formatEther(gasEstimate * gasPriceWei),
     gasBudgetBNB: formatEther(gasLimit * gasPriceWei),
+    maximumApprovedBudgetBNB: null,
     requiresUserConfirmation: true, broadcast: false
   }));
 } catch {

@@ -27,3 +27,11 @@ test('production worker rejects the local fixture mode and cross-origin review r
  assert.equal(cross.status,403);
  assert.equal((await cross.json()).error,'ORIGIN_DENIED');
 });
+
+test('read-only RPC transport uses manual redirects and refuses redirected responses',async()=>{
+ const transport=rpcTransport(network.rpcUrl,async(_url,options)=>{
+  assert.equal(options.redirect,'manual');
+  return new Response(null,{status:302,headers:{location:'https://redirect.example'}});
+ });
+ await assert.rejects(transport.request({method:'eth_chainId'}),/RPC_HTTP_FAILED/);
+});

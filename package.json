@@ -1,6 +1,6 @@
 {
   "name": "bnb-guardian",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -50,6 +50,7 @@
     "ws": "8.23.1",
     "solc": {
       "tmp": "0.2.7"
-    }
+    },
+    "zod": "4.6.6"
   }
 }

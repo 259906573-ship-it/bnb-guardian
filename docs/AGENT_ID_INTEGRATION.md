@@ -28,3 +28,29 @@ baw contract-call execute --requestId <ApprovedCurrentPreview> --json
 ```
 
 当前阶段的业务写入均在本地模拟，正式主网钱包验证等待负责人提供持证钱包、部署地址及相应授权。官方 CLI 在本机的只读状态查询返回 `NETWORK_ERROR`，当前会话与实际钱包状态未确认。
+
+## Phase 06.5 主网验收清单
+
+比赛窗口已从 Binance 正式公告核对，北京时间 **11 月 18 日 16:00 至 12 月 9 日 16:00**。项目需在 BSC 主网实际使用 Agent ID，注册参赛合约并在 BscScan 公开验证源码，同时提交正式网站和使用说明。创新奖另要求产品已上线、活动期间至少 30 个有效独立 Agent ID 地址交互。主办方不公开逐笔证据的完整筛选口径。 [正式公告](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+1. 用正式站点 Verify 查询本人 Agentic Wallet 地址，确认官方 Agent ID、Chain 56 和 .ai 名称。本人在官方 App 启用 Developer Mode，运行 `baw wallet settings --json` 核验模式和有效期。
+2. 核对正式 Registry 与候选部署回执和 BscScan 源码，运行 `check-mainnet.js`。站点显示 `NOT_DEPLOYED` 时，可继续只读验证或扫描。
+3. 扫描钱包，审阅覆盖、风险和报告哈希。用本人报告生成 self-reported Passport 注册参数，保持 `valueWei=0`。参数文件包含 `chainId`、`registryAddress`、`from`、`action: "registerPassport"` 和 ABI `args`。通过 `node scripts/deploy/wallet-intent.js <本地输入文件>` 输出官方钱包预览所需数据。
+4. 用下方官方 CLI 预览，查看 `parsedTx`、模拟余额变化、权限变化、风险和 Gas。仅当目标、动作、参数及费用符合本人意愿，才在官方钱包确认。成功后按官方流程使用本次 `requestId`，如需二次确认则由本人处理。
+5. 在 Chain 56 查看成功回执，核对 `from`、Registry、`PassportRegistered` 和报告哈希。再调用 `GET /v1/agent/passport?address=<本人地址>&reportHash=<报告哈希>`，确认记录状态和哈希一致。
+6. 使用界面填写本人需要的原生额度与策略，生成 `registerPolicy` 参数，并按同样的预览、本人确认、回执核对执行。查询 `GET /v1/agent/policy?address=<本人地址>`，复核有效性、版本和 `hashVerified`。
+7. 提交本人拟议交易的未签名参数，使用 `POST /v1/agent/precheck` 检查与当前策略的一致性。遇到 `DENY`、`UNKNOWN`、结果过期或需要人工确认时暂停自动执行。验收阶段可使用完全只读的预检查。
+
+```sh
+baw wallet settings --json
+baw contract-call preview --binanceChainId 56 --from "$AGENT_WALLET" --to "$VERIFIED_REGISTRY" \
+  --value 0 --inputData "$UNSIGNED_CALLDATA" --json
+# 仅由用户在已授权验收中使用经过本人确认且仍有效的 requestId。
+baw contract-call execute --requestId "$USER_APPROVED_REQUEST_ID" --json
+```
+
+两类 Registry 业务调用的原生金额均为 0。实际网络 Gas 以钱包预览为准。本阶段已经在 Chain 31337 验证 Passport、Policy 和预检查生命周期。Chain 56 愿意操作的本人钱包、成功回执和公开扫码仍待主网部署后验收。 [Binance Developer Mode](https://web3.binance.com/en/dev-docs/products/agentic-wallet/use-cases/developer-mode) · [部署手册](MAINNET_RELEASE_CANDIDATE.md)
+
+## 邀请真实用户的最短路径
+
+持有 .ai 的用户打开正式网址 → 公开地址 Verify → 免费扫描 → 有实际需要时登记 Passport **或** Policy → 本人预览确认 → 从回执和网站查看结果。每个地址对项目统计最多计为一名用户。邀请按真实产品用途进行，30 个独立持证地址是创新奖验收目标。注册仅发生在用户授权后，持证者可只使用免费扫描。 [项目统计口径](MAINNET_RELEASE_CANDIDATE.md)

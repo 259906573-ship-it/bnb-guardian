@@ -3,6 +3,7 @@ import { Interface,toQuantity } from 'ethers';
 import abi from '../../deployments/AgentGuardianRegistry.abi.json' with {type:'json'};
 import { AGENT_CHAIN_ID,AGENT_ID_ABI,AGENT_ID_CONTRACT,BSC_MAINNET_RPC,agentAddress } from '../../src/agent-verify.js';
 import { rpcTransport } from '../../src/chain.js';
+import { PARTICIPATION_KEY, participationSummary } from '../../src/participation-stats.js';
 
 const registryInterface=new Interface(abi);
 const identityInterface=new Interface(AGENT_ID_ABI);
@@ -87,10 +88,18 @@ export async function collectParticipation({registry,fromBlock,toBlock,start,end
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const [registry,from,to,start,end,...extra]=process.argv.slice(2);
+ const [registry,from,to,start,end,format,...extra]=process.argv.slice(2);
  try{
-   if(extra.length)throw new Error('INVALID_ARGUMENTS');
+   if(extra.length||(format&&!['--summary','--d1-sql'].includes(format)))throw new Error('INVALID_ARGUMENTS');
    const rpc=rpcTransport(process.env.AGENT_PARTICIPATION_RPC_URL||BSC_MAINNET_RPC,fetch,100_000);
-   console.log(JSON.stringify(await collectParticipation({registry,fromBlock:Number(from),toBlock:Number(to),start,end},rpc),null,2));
+   const report=await collectParticipation({registry,fromBlock:Number(from),toBlock:Number(to),start,end},rpc);
+   const data=format?participationSummary(report):report;
+   if(format==='--d1-sql'){
+     const payload=JSON.stringify(data).replaceAll("'","''");
+     const time=Date.parse(data.updatedAt);
+     console.log(`INSERT INTO monitor_state(name,observed_at,payload) VALUES ('${PARTICIPATION_KEY}',${time},'${payload}')
+ON CONFLICT(name) DO UPDATE SET observed_at=excluded.observed_at,payload=excluded.payload
+WHERE excluded.observed_at >= monitor_state.observed_at;`);
+   }else console.log(JSON.stringify(data,null,2));
  }catch(error){console.error('Participation unavailable: '+String(error.message).split('\n')[0]);process.exitCode=1;}
 }

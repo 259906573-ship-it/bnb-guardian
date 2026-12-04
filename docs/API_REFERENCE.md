@@ -1,4 +1,4 @@
-# Agent Guardian V1.0.3 HTTP API
+# Agent Guardian V1.0.4 HTTP API
 
 本地服务使用 `npm start`。部署后请使用 Developers 或 Quick Start 页面列出的同源 API 地址。这组只读接口同时供 Dashboard、钱包扫描、风险列表、护照、策略和预检查页面使用。Chain 56 主网模式与显式配置的 Chain 31337 本地演示分开。旧 Chain 97 服务继续使用原有路径和版本。
 
@@ -9,6 +9,7 @@
 | `GET /v1/agent/passport` | `address`，可选 `reportHash` | 护照、撤销、类型、有效性、签发者、哈希对比 |
 | `GET /v1/agent/policy` | `address` | 已登记策略、版本、生效状态和哈希复算结果 |
 | `POST /v1/agent/precheck` | JSON，见预检查文档 | 交易意图的只读判断 |
+| `GET /v1/agent/stats` | 无 | Chain 56 Registry 状态、已核验聚合和索引检查点 |
 | `POST /mcp` | `tools/list` 或 `tools/call` | 第三方 AI Agent 接口和机器可读 Schema |
 
 地址必须为 20 字节 0x EVM 地址，使用混合大小写时校验 EIP-55。Verify 固定看到 Chain 56。其它接口回传 `chainId` 与 `environment`，读取最新区块并用区块号钉住状态。在返回前再次对比该区块哈希。当前没有公开的历史区块查询参数。
@@ -19,7 +20,7 @@ HTTP 使用 `Cache-Control: no-store`。400 表示输入无效，405 表示方�
 
 | 字段 | 类型或含义 |
 | --- | --- |
-| `schemaVersion`, `version` | 报告格式 `1.0.0` 与应用版本 `V1.0.3` |
+| `schemaVersion`, `version` | 报告格式 `1.0.0` 与应用版本 `V1.0.4` |
 | `walletAddress`, `chainId`, `environment` | 地址、网络和环境 |
 | `agentIdentity` | 来源合约、持有状态、余额及可用的 `.ai` 名称 |
 | `blockNumber`, `blockHash`, `scannedAt` | 固定区块及 UTC 扫描时间 |
@@ -51,3 +52,7 @@ npm run demo:security -- passport <report.json> <verified-registry> registerPass
 - [真实 BSC 主网只读响应摘录](examples/phase03-mainnet-summary.json)。摘录省略样本钱包及余额，摘录本身无法复算原报告哈希。完整本地报告位于 `work/phase03-live-report.json`，可重新执行场景 A。
 - [本地 EDR Registry 与 MCP 实际响应](examples/phase03-local.json)。其中钱包、测试币、护照、策略为 Chain 31337 本地演示数据。
 - [交易预检查](TRANSACTION_PRECHECK.md) · [MCP](MCP_INTEGRATION.md) · [评分与报告哈希](SECURITY_SCORING.md)
+
+## 参与统计
+
+`GET /v1/agent/stats` 按项目 Registry 返回内部事件与回执指数。未部署时为 `NOT_DEPLOYED`，计数和检查点为 null。已配置但无索引为 `AWAITING_INDEX`。归档身份读取不完整为 `PARTIAL`，同时显示未知地址数量。快照记录区块、UTC 窗口与生成时间，查询范围以该快照为准。 [发布与统计方法](MAINNET_RELEASE_CANDIDATE.md)

@@ -1,4 +1,4 @@
-# Agent Guardian V1.0.3 发布候选说明
+# Agent Guardian V1.0.4 发布候选说明
 
 ## BSC Mainnet Registry
 
@@ -12,8 +12,8 @@
 | ABI 与验证 | `deployments/AgentGuardianRegistry.abi.json`。验证时选 Standard JSON Input，合约名以候选 manifest 为准，包含 Hardhat 的 `project/` 源路径。 |
 | 创建字节码 Keccak-256 | `0x751d6331d7028c528d90a1a4ba2fc94c6e99a6eb3d173d9fd1c38c29fcd839dd` |
 | Runtime 模板 Keccak-256 | `0xcc3eb93ff50971caf46cfdd846a9f9a2a5a9d80ac5023d51cdd3560802c925f7`。部署后核对填充了 immutable 的实际运行时代码。 |
-| 只读费率快照 | 2026-12-04 03:13:20 北京时间，`2,258,947` Gas × `0.05 gwei`，约 `0.00011294735 BNB`。20% Gas 缓冲约 `0.00013553685 BNB`。使用公开估算占位地址，负责人确认参数后重新估算。 |
-| 状态 | Chain 56 `NOT_DEPLOYED`。Chain 31337 已完成链下启动、本地部署、写入和读回。主网 Fork 在 EDR 初始化阶段返回 `missing trie node`。归档 RPC 恢复后按固定区块重跑。 |
+| 只读费率快照 | 2026-12-04 11:13:28 北京时间，`2,258,947` Gas × `0.05 gwei`，约 `0.00011294735 BNB`。20% Gas 缓冲约 `0.00013553685 BNB`。使用公开估算占位地址，负责人确认参数后重新估算。 |
+| 状态 | Chain 56 `NOT_DEPLOYED`。Chain 31337 已完成链下启动、本地部署、写入和读回。主网 Fork 的 BNB Chain 节点返回 `missing trie node`。PublicNode 新固定区块完成 EDR 初始化和合约代码查询，后续身份调用失败。已用两个 RPC 做固定区块的主网替代验证。 |
 
 来源 [SPACE ID Agent ID](https://docs.space.id/agent-id) · [Binance 比赛公告](https://www.binance.com/en/square/post/389517582957261) · [合约 ABI](../deployments/AgentGuardianRegistry.abi.json)
 
@@ -23,25 +23,45 @@
 npm ci --ignore-scripts
 npm run compile:contracts
 node scripts/deploy/export-release.js work/release/registry
-node scripts/deploy/prepare.js --chain 56 > work/release/proposal.json
+node scripts/deploy/verify-frozen-build.js work/release/registry
+node scripts/deploy/prepare.js --chain 56 --artifacts work/release/registry > work/release/proposal.json
 jq '{chainId, identity,owner,gasEstimate,gasPriceWei,estimatedFeeBNB,gasBudgetBNB,expiresAt,broadcast}' work/release/proposal.json
 ```
 
 以下命令供发布门槛通过、负责人明确授权后，在其隔离的部署环境中使用。由硬件设备显示并确认实际费用与交易。只有最新草稿的网络、地址、构造参数和预算均核对后才执行。
 
 ```sh
-INITCODE=$(jq -er '.tx.data' work/release/proposal.json)
-DEPLOYER=$(jq -er '.tx.from' work/release/proposal.json)
-GAS_LIMIT=$(jq -er '.tx.gasLimit' work/release/proposal.json)
-cast send --rpc-url "$AGENT_MAINNET_RPC_URL" --chain 56 --from "$DEPLOYER" --ledger \
-  --gas-limit "$((GAS_LIMIT))" --create "$INITCODE"
+# MAX_APPROVED_BUDGET_WEI 由负责人用本人批准的 BNB 上限换算后设置。
+# 需要已核验的 AGENT_MAINNET_RPC_URL 和最新的两分钟草稿。
+node --input-type=module - <<'JS'
+import fs from 'node:fs';
+const draft=JSON.parse(fs.readFileSync('work/release/proposal.json'));
+const max=process.env.MAX_APPROVED_BUDGET_WEI;
+if(draft.chainId!==56||draft.tx.chainId!==56||draft.broadcast!==false||
+   !(Date.parse(draft.expiresAt)>Date.now())||!/^\d+$/.test(max??'')||
+   BigInt(draft.tx.gasLimit)*BigInt(draft.gasPriceWei)>BigInt(max))process.exit(1);
+JS
+if [ "$?" -eq 0 ]; then
+  INITCODE=$(jq -er '.tx.data' work/release/proposal.json)
+  DEPLOYER=$(jq -er '.tx.from' work/release/proposal.json)
+  GAS_LIMIT=$(jq -er '.tx.gasLimit' work/release/proposal.json)
+  GAS_PRICE=$(jq -er '.gasPriceWei' work/release/proposal.json)
+  cast send --rpc-url "$AGENT_MAINNET_RPC_URL" --chain 56 --from "$DEPLOYER" --ledger \
+    --legacy --gas-price "$GAS_PRICE" --gas-limit "$((GAS_LIMIT))" --create "$INITCODE"
+fi
 ```
 
-负责人保存成功回执并确认交易部署者、链、`contractAddress`、区块、运行时代码、`owner()`、`pendingOwner()`、`agentId()`。在 BscScan 以候选 Standard JSON、构造参数和编译配置验证源码。验收一笔本人正常的 Agentic Wallet 业务写入时，在官方 App 开启 Developer Mode，通过 `baw contract-call preview` 检查本人地址、目标和 calldata，按官方 App/CLI 提示亲自确认，再查询成功回执和 Registry 当前记录。本阶段执行过官方 CLI 帮助及只读状态查询，真实钱包连接状态待确认。 [部署操作](../deployments/README.md) · [BscScan 源码验证](https://bscscan.com/verifyContract) · [官方钱包流程](AGENT_ID_INTEGRATION.md) · [Foundry cast send](https://getfoundry.sh/cast/reference/send/)
+负责人保存成功回执。至少等待 15 个后继区块，然后执行只读核验。
+
+```sh
+node scripts/deploy/check-mainnet.js work/release/registry "$VERIFIED_REGISTRY" "$DEPLOYMENT_TX_HASH"
+```
+
+脚本对照冻结创建输入及参数、成功回执和区块，比较运行时代码模板并核对官方 Agent ID、EIP-712 域和初始管理员。负责人确认`contractAddress`、区块、运行时代码、`owner()`、`pendingOwner()`、`agentId()`。在 BscScan 以候选 Standard JSON、构造参数和编译配置验证源码。验收一笔本人正常的 Agentic Wallet 业务写入时，在官方 App 开启 Developer Mode，通过 `baw contract-call preview` 检查本人地址、目标和 calldata，按官方 App/CLI 提示亲自确认，再查询成功回执和 Registry 当前记录。本阶段执行过官方 CLI 帮助及只读状态查询，真实钱包连接状态待确认。 [部署操作](../deployments/README.md) · [BscScan 源码验证](https://bscscan.com/verifyContract) · [官方钱包流程](AGENT_ID_INTEGRATION.md) · [Foundry cast send](https://getfoundry.sh/cast/reference/send/)
 
 ## Cloudflare 独立预览及回滚
 
-现有正式项目 `bnb-guardian` 和 `bnb-guardian-monitor` 负责 V0.0.3/Chain 97。V1.0.3 采用独立 Pages 项目、独立 D1 和单独的 Cron Worker。Node 与 Pages 使用相同构建入口。主网安全 API、链 97 旧 API 和本地演示各自标明网络。
+现有正式项目 `bnb-guardian` 和 `bnb-guardian-monitor` 负责 V0.0.3/Chain 97。V1.0.4 采用独立 Pages 项目、独立 D1 和单独的 Cron Worker。Node 与 Pages 使用相同构建入口。主网安全 API、链 97 旧 API 和本地演示各自标明网络。
 
 | 配置 | 变更及验收 |
 | --- | --- |
@@ -73,4 +93,4 @@ npx wrangler pages deploy dist-pages --project-name agent-guardian-rc --branch a
 node scripts/security/participation.js "$VERIFIED_REGISTRY" "$FIRST_BLOCK" "$LAST_BLOCK" "$START_UTC" "$END_UTC"
 ```
 
-以主办方的活动 UTC 窗口作为输入，起点包含、终点排除。范围需覆盖窗口，读已确认区块，查询六类业务事件和成功回执。按地址对注册者去重、按交易哈希对成功交易去重。候选参赛用户采用直接调用且事件区块结束时持有 Agent ID 的证据，历史 RPC 不足时标记未知。访问和扫描用户当前没有埋点，返回 null。由于未有 Chain 56 Registry，本阶段仅在测试中核对汇总逻辑，无真实参赛人数可报。主办方判定优先。 [统计实现](../scripts/security/participation.js) · [比赛规则](https://www.binance.com/en/square/post/389517582957261)
+以主办方的活动 UTC 窗口作为输入，起点包含、终点排除。范围需覆盖窗口，读已确认区块，查询六类业务事件和成功回执。按地址对注册者去重、按交易哈希对成功交易去重。候选参赛用户采用直接调用且事件区块结束时持有 Agent ID 的证据，历史 RPC 不足时标记未知。访问和扫描用户当前没有埋点，返回 null。由于未有 Chain 56 Registry，本阶段仅在测试中核对汇总逻辑，无真实参赛人数可报。主办方判定优先。通过同一命令的 `--summary` 生成公开聚合，`--d1-sql` 生成只写入固定统计键的 SQL。负责人核对已部署地址、统计窗口和证据后，使用隔离项目的配置执行 `wrangler d1 execute MONITOR_DB --remote --config <隔离配置> --file <审核过的统计 SQL>`。公开接口 `GET /v1/agent/stats` 只读返回聚合。 [统计实现](../scripts/security/participation.js) · [比赛规则](https://www.binance.com/en/square/post/389517582957261)

@@ -272,5 +272,7 @@ test('mainnet passport and policy show NOT_DEPLOYED with no simulated registry f
     assert.equal(body.status,'NOT_DEPLOYED');
     assert.equal(body.environment,'BSC_MAINNET');
     assert.equal(body.record,null);
+    assert.equal(body.blockNumber,null);
   }
+  assert.equal(mock.requests.length,0);
 });

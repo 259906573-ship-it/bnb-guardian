@@ -149,8 +149,13 @@ export async function securityService(name,input,env,{
     }
     if(name==='agent_transaction_precheck') return {status:200,data:await precheckTransaction(input,env,settings)};
     const address=agentAddress(input.address).toLowerCase();
-    const rpc=await createSnapshot(env,settings), source=await registrySource(rpc,env);
     const passport=name==='agent_get_passport';
+    if(env.AGENT_SECURITY_MODE!=='local'&&!env.AGENT_GUARDIAN_REGISTRY_ADDRESS){
+      return {status:200,data:{version:AGENT_GUARDIAN_VERSION,address,chainId:56,environment:'BSC_MAINNET',
+        blockNumber:null,blockHash:null,checkedAt:new Date(now()).toISOString(),status:'NOT_DEPLOYED',
+        sourceContract:null,error:null,record:null,...(passport?{expectedReportHashMatches:null}:{})}};
+    }
+    const rpc=await createSnapshot(env,settings), source=await registrySource(rpc,env);
     const state=await (passport?readPassport:readPolicy)(rpc,source,address);
     await rpc.confirmBlock();
     const data={ version:AGENT_GUARDIAN_VERSION,address,chainId:rpc.chainId,environment:rpc.environment,
