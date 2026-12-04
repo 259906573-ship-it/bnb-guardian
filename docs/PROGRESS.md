@@ -1,5 +1,19 @@
 # Agent Guardian V1.0.4 开发进度
 
+2026 年 12 月 4 日，北京时间。Phase 07 已部署公网只读站点，Chain 56 Registry 尚未部署。 [阶段交付](PHASE_07_REPORT.md) · [公网网站](https://agent-guardian-rc.pages.dev/)
+
+| 范围 | 状态 | 验收 |
+| --- | --- | --- |
+| 许可与安全 | DONE | MIT 及品牌权利告知已落地，秘密扫描和完整依赖审计通过 |
+| Cloudflare 站点 | DONE | 独立 Pages、D1、Cron Worker 与健康通过。HTTPS、真实身份及扫描、HTTP/MCP 错误网络拒绝已验 |
+| GitHub 同步 | BLOCKED | 已校验官方 CLI，负责人浏览器登录待完成 |
+| Registry 运行时 | DONE（本地） | 冻结复编一致，新增运行时代码拒绝回归 |
+| 正式主网部署 | BLOCKED | 0.001 BNB 上限已批，负责人待确认两项公开地址及交易稿 |
+| 主网钱包与统计 | TODO | BscScan、真实 Passport/Policy、正式二维码及有效计数待主网写入 |
+| 回归 | DONE | Node/合约 77 项、Chrome 13 项 |
+
+## Phase 06.5 历史记录
+
 2026 年 12 月 4 日，北京时间。Phase 06.5 结论 **CONDITIONAL GO**。实现提交 958eba8868e66579331eb9c0a3e09bd0e512ddb5。正式主网 Registry 为 NOT_DEPLOYED。 [发布验收](PHASE_06_5_REPORT.md) · [负责人操作](PHASE_06_5_OWNER_ACTIONS.md)
 
 | 范围 | 状态 | 验收 |
