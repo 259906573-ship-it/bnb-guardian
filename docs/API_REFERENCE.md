@@ -1,6 +1,6 @@
-# Agent Guardian V1.0.1 HTTP API
+# Agent Guardian V1.0.3 HTTP API
 
-以 `npm start` 启动本地 API，默认 `http://127.0.0.1:8797`。这组只读接口同时供 Dashboard、钱包扫描、风险列表、护照、策略和预检查页面使用。Chain 56 主网模式与显式配置的 Chain 31337 本地演示分开。旧 Chain 97 服务继续使用原有路径和版本。
+本地服务使用 `npm start`。部署后请使用 Developers 或 Quick Start 页面列出的同源 API 地址。这组只读接口同时供 Dashboard、钱包扫描、风险列表、护照、策略和预检查页面使用。Chain 56 主网模式与显式配置的 Chain 31337 本地演示分开。旧 Chain 97 服务继续使用原有路径和版本。
 
 | 方法与路径 | 输入 | 用途 |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ HTTP 使用 `Cache-Control: no-store`。400 表示输入无效，405 表示方�
 
 | 字段 | 类型或含义 |
 | --- | --- |
-| `schemaVersion`, `version` | 报告格式 `1.0.0` 与应用版本 `V1.0.1` |
+| `schemaVersion`, `version` | 报告格式 `1.0.0` 与应用版本 `V1.0.3` |
 | `walletAddress`, `chainId`, `environment` | 地址、网络和环境 |
 | `agentIdentity` | 来源合约、持有状态、余额及可用的 `.ai` 名称 |
 | `blockNumber`, `blockHash`, `scannedAt` | 固定区块及 UTC 扫描时间 |

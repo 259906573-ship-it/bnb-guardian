@@ -70,9 +70,10 @@ const all = {
     input:shape({address:commonAddress},['address'],true),cost:14,output:shape({...registryFields,record:nullable(policyRecord)})
   },
   agent_transaction_precheck: {
-    note:'Evaluate a proposed transaction without broadcast. Stop for DENY or UNKNOWN. ALLOW is scoped and may require human approval.',
+    note:'Evaluate a proposed transaction without broadcast. Stop for DENY, UNKNOWN, expiry, or pending human approval. Bind each result to its exact proposal and current policy.',
     input:precheckInput,cost:32,
-    output:shape({ ...network, walletAddress:commonAddress,to:commonAddress,valueWei:str,method:nullable(obj),
+    output:shape({ ...network, proposalHash:hash,resultHash:hash,requestedChainId:int,registryAddress:nullable(commonAddress),
+      walletAddress:commonAddress,to:commonAddress,valueWei:str,method:nullable(obj),
       decision:{enum:['ALLOW','DENY','UNKNOWN']},riskLevel:str,checks:array(outputCheck),reasons:array(str),reasonDetails:array(shape({code:str,zh:str,en:str})),
       policyVersion:nullable(int),policyHash:nullable(hash),simulated:bool,simulation:str,
       checkedAt:str,expiresAt:str,requiresHumanApproval:bool,broadcast:{const:false} })
@@ -133,7 +134,7 @@ export async function securityService(name,input,env,{
 }={}) {
   try { validate(name,input,strict); } catch { return failure(400,'INVALID_AGENT_INPUT'); }
   try {
-    if(!await reserveSecurityBudget(env,now(),all[name].cost))return failure(429,'SECURITY_RATE_LIMIT');
+    if(!await reserveSecurityBudget(env,now(),all[name].cost,'agent-security-global',env.AGENT_SECURITY_MODE==='local'?12_000:240))return failure(429,'SECURITY_RATE_LIMIT');
     const settings={now,fetcher};
     if(name==='agent_verify') {
       const data=await lookupAgent(input.address,{rpcUrl:env.AGENT_MAINNET_RPC_URL,now,fetcher});

@@ -1,7 +1,8 @@
-import { id,toQuantity } from 'ethers';
+import { id,toQuantity,keccak256,toUtf8Bytes } from 'ethers';
 import { AGENT_GUARDIAN_VERSION, agentAddress } from '../agent-verify.js';
 import { TOKEN_ABI, WRAPPED_ABI, MAX_UINT256, catalogFor, reviewedExposure } from './catalog.js';
 import { SecurityError, createSnapshot, securitySettings, uintInput } from './rpc.js';
+import { canonicalJson } from '../agent-report.js';
 import { registrySource, readPolicy } from './registry.js';
 
 const ALLOWED_FIELDS = new Set(['walletAddress','address','chainId','to','value','valueWei','data','policyVersion','policyHash','expectedPolicyHash']);
@@ -9,6 +10,7 @@ const HASH = /^0x[0-9a-f]{64}$/i;
 const PROXY_SLOTS = ['eip1967.proxy.implementation','eip1967.proxy.beacon'].map(label=>toQuantity(BigInt(id(label))-1n));
 const addr = value => agentAddress(value).toLowerCase();
 const CHECK_TEXT = {
+  CHECK_EVIDENCE_EXPIRED:['本次检查的区块证据已超过有效期。','The block evidence expired during this check.'],
   WRONG_CHAIN:['交易网络与检查网络不一致。','The proposed chain does not match the checked chain.'],
   ACTIVE_POLICY:['未能验证一份已生效的策略。','No active, verified policy was available.'],
   EXPECTED_POLICY:['提交的策略版本或哈希与当前链上记录不一致，或当前记录无法核验。','The expected policy version or digest is stale or cannot be checked.'],
@@ -46,6 +48,20 @@ export function parsePrecheck(input) {
     data:data.toLowerCase(),value:uintInput(input.valueWei??input.value),policyVersion,policyHash:policyHash?.toLowerCase()??null };
 }
 
+const digest = data => keccak256(toUtf8Bytes(canonicalJson(data)));
+
+export function transactionProposalHash(input) {
+  const tx=parsePrecheck(input);
+  return digest({ schema:'agent-guardian/transaction-proposal/1', ...tx, value:tx.value.toString() });
+}
+
+export function precheckResultHash(result) {
+  const {proposalHash,chainId,requestedChainId,environment,walletAddress,to,valueWei,policyVersion,policyHash,registryAddress,
+    blockNumber,blockHash,checkedAt,expiresAt,decision,requiresHumanApproval}=result;
+  return digest({schema:'agent-guardian/precheck-result/1',proposalHash,chainId,requestedChainId,environment,walletAddress,to,valueWei,
+    policyVersion,policyHash,registryAddress,blockNumber,blockHash,checkedAt,expiresAt,decision,requiresHumanApproval});
+}
+
 function decode(tx,catalog,code) {
   if (code==='0x' && tx.data==='0x' && BigInt(tx.to)>0xffffn) return { method:'NATIVE_TRANSFER' };
   if (code==='0x') return { method:'UNKNOWN_CALL' };
@@ -72,14 +88,18 @@ export async function precheckTransaction(input,env={},options={}) {
   const settings = securitySettings(env), now = options.now??Date.now;
   const checks = [];
   const add=(code,status,evidence=null)=>checks.push({ code,status,evidence });
-  let rpc, policy, method=null, simulated=false;
+  let rpc, policy, source, method=null, simulated=false;
+  const proposalHash=transactionProposalHash(input);
   let simulation='NOT_RUN';
   const route = (check) => checks.some(row=>row.status===check);
   const finish = () => {
     const checkedAt=now();
+    const validUntil=Math.min(checkedAt+45_000,rpc&&!settings.local?rpc.blockTimestamp*1000+120_000:Infinity);
+    if(validUntil<=checkedAt)add('CHECK_EVIDENCE_EXPIRED','UNKNOWN');
     const decision = route('FAIL') ? 'DENY' : route('UNKNOWN') ? 'UNKNOWN' : 'ALLOW';
     const reasons=checks.filter(row=>row.status==='FAIL'||row.status==='UNKNOWN').map(row=>row.code);
-    return {
+    const result={
+      proposalHash,requestedChainId:tx.chainId,registryAddress:source?.sourceContract??null,
       version:AGENT_GUARDIAN_VERSION,chainId:settings.chainId,environment:settings.environment,
       walletAddress:tx.address,to:tx.to,valueWei:tx.value.toString(),method,
       decision,riskLevel:decision==='DENY'?'HIGH':decision==='UNKNOWN'?'UNKNOWN':method?.method==='APPROVE'?'MEDIUM':'LOW',
@@ -90,17 +110,18 @@ export async function precheckTransaction(input,env={},options={}) {
       policyVersion:policy?.version??null,policyHash:policy?.policyHash??null,simulated,simulation,
       blockNumber:rpc?.blockNumber??null,blockHash:rpc?.blockHash??null,
       checkedAt:new Date(checkedAt).toISOString(),
-      expiresAt:new Date(Math.max(checkedAt,Math.min(checkedAt+45_000,rpc&&!settings.local?(rpc.blockTimestamp*1000+120_000):Infinity))).toISOString(),
+      expiresAt:new Date(Math.max(checkedAt,validUntil)).toISOString(),
       requiresHumanApproval:decision!=='ALLOW'||method?.method==='APPROVE'||policy?.settings.requiresHumanConfirmation!==false,
       broadcast:false
     };
+    return {...result,resultHash:precheckResultHash(result)};
   };
   if (tx.chainId!==settings.chainId) { add('WRONG_CHAIN','FAIL',{ requested:tx.chainId,expected:settings.chainId }); return finish(); }
   add('CHAIN','PASS');
   try {
     rpc = await createSnapshot(env,options);
     const catalog = catalogFor(env,rpc.local), reviewed=reviewedExposure(env,now());
-    const source = await registrySource(rpc,env);
+    source = await registrySource(rpc,env);
     const [policyStatus,code] = await Promise.all([
       readPolicy(rpc,source,tx.address),rpc.code(tx.to).catch(()=>null)
     ]);
@@ -143,7 +164,6 @@ export async function precheckTransaction(input,env={},options={}) {
     if (method.method==='APPROVE') {
       const amount=BigInt(method.amountRaw);
       add('UNLIMITED_APPROVAL',amount===MAX_UINT256?(controls?.blockUnlimitedApprovals?'FAIL':'UNKNOWN'):'PASS');
-      add('APPROVAL_HUMAN_REVIEW','PASS',{ required:true });
       if (amount>0n) {
         if (reviewedRisk(method.counterparty)) add('REVIEWED_HIGH_RISK_SPENDER','FAIL',{ source:reviewed.source });
         const spenderKnown = catalog.pairs.some(row=>row.token===tx.to&&row.spender===method.counterparty);

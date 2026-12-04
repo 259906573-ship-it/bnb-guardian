@@ -8,7 +8,7 @@ for(const input of [web,cron]){
  assert.equal(url.origin,input);
 }
 const call=(base,path,options={})=>fetch(base+path,{signal:AbortSignal.timeout(20000),redirect:'manual',...options});
-for(const path of ['/','/verify','/dashboard','/scan','/passport','/policy','/precheck','/developers']){
+for(const path of ['/','/verify','/dashboard','/scan','/passport','/policy','/precheck','/developers','/activate','/quick-start']){
  const r=await call(web,path,{headers:{Accept:'text/html'}});
  assert.equal(r.status,200,path);
  assert.equal(r.headers.get('content-type'),'text/html; charset=utf-8',path);
@@ -33,5 +33,5 @@ const mcp=await call(web,'/mcp',{method:'POST',headers:{'content-type':'applicat
  body:JSON.stringify({jsonrpc:'2.0',method:'tools/list',id:1})});
 assert.equal(mcp.status,200);
 assert.equal((await mcp.json()).result.tools.some(row=>row.name==='venus_position'),true);
-console.log(JSON.stringify({cloudflare:'LOCAL_WORKERD',spaRoutes:8,legacy:old.version,legacyChain:old.chainId,agentChain:cfg.chainId,
+console.log(JSON.stringify({cloudflare:'LOCAL_WORKERD',spaRoutes:10,legacy:old.version,legacyChain:old.chainId,agentChain:cfg.chainId,
  icon:true,manifest:true,mcp:true,cron:true},null,2));

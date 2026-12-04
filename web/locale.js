@@ -1,6 +1,7 @@
 export const copy={
   overview:['Overview','概览'],verify:['Agent Verify','身份验证'],dashboard:['Dashboard','安全控制台'],scan:['Security Scan','安全扫描'],
   passport:['Passport','安全护照'],policy:['Policy','安全策略'],precheck:['Precheck','交易预检查'],developers:['Developers','开发者'],
+  activate:['Get Started','开始使用'],'quick-start':['Quick Start','快速接入'],
   start:['Start Security Scan','开始安全扫描'],explore:['Explore Developer API','查看开发者 API'],address:['Wallet address','钱包地址'],
   environment:['Environment','环境'],network:['Network','网络'],checking:['Checking chain data…','正在核对链上数据…'],
   retry:['Retry','重试'],query:['Query','查询'],copy:['Copy','复制'],copied:['Copied','已复制'],error:['Data could not be loaded. Check your connection and try again.','暂时无法加载数据，请检查连接后重试。'],

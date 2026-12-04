@@ -44,10 +44,15 @@ function watchAddresses(env){
  const unique=[...new Set(list)];if(!unique.length||unique.length>3)throw new Error('WATCH_LIMIT');return unique;
 }
 function canonical(request,env){const url=new URL(env.PUBLIC_BASE_URL||new URL(request.url).origin);if(url.username||url.password)throw new Error('INVALID_PUBLIC_URL');return url.origin;}
+function publicPassportOrigin(env,base){
+ if(!env.PUBLIC_BASE_URL||env.AGENT_PUBLIC_PASSPORT_ORIGIN!==base)return null;
+ const url=new URL(base);
+ return url.protocol==='https:'&&/^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+$/i.test(url.hostname)&&!url.hostname.endsWith('.localhost')?base:null;
+}
 const card=(base,env,active)=>metadata(base,env,active);
 
 // Dependency injection is used only by tests. Production always uses the real RPC.
-export function createWorker({createProvider=provider,readPosition=position,readBlock=atBlock,lookupAgent=verifyAgent,runSecurity=securityService,securityFetcher=fetch,modelFetcher=fetch,now=Date.now}={}){
+export function createWorker({allowLocalSecurity=false,createProvider=provider,readPosition=position,readBlock=atBlock,lookupAgent=verifyAgent,runSecurity=securityService,securityFetcher=fetch,modelFetcher=fetch,now=Date.now}={}){
  const makeProvider=env=>createProvider(env.RPC_URL||network.rpcUrl,{maxCalls:45});
  async function monitor(env,scheduledTime){
   if(!env.MONITOR_DB)throw new Error('MONITOR_DB_REQUIRED');
@@ -75,6 +80,9 @@ export function createWorker({createProvider=provider,readPosition=position,read
   async fetch(request,env){
    try{
     const u=new URL(request.url),base=canonical(request,env);
+    if(env.AGENT_SECURITY_MODE==='local'&&!allowLocalSecurity)return response(503,{error:'LOCAL_SECURITY_ENVIRONMENT_DISABLED'});
+    const origin=request.headers.get('Origin');
+    if(request.method==='POST'&&origin&&origin!==base)return response(403,{error:'ORIGIN_DENIED'});
     // When a canonical URL is configured, reject alternate-host requests.
     if(env.PUBLIC_BASE_URL&&u.origin!==base)return response(403,{error:'HOST_DENIED'});
     const asset=env.ASSETS?siteAssetPath(request):null;
@@ -82,7 +90,8 @@ export function createWorker({createProvider=provider,readPosition=position,read
     if(request.method==='GET'&&u.pathname==='/v1/ui/config'){
      let registryAddress=null;
      try{registryAddress=agentAddress(env.AGENT_GUARDIAN_REGISTRY_ADDRESS);}catch{}
-     return response(200,{version:AGENT_GUARDIAN_VERSION,environment:'BSC_MAINNET',chainId:56,registryAddress,tokens:TOKENS});
+     return response(200,{version:AGENT_GUARDIAN_VERSION,environment:'BSC_MAINNET',chainId:56,registryAddress,
+      publicPassportOrigin:registryAddress?publicPassportOrigin(env,base):null,tokens:TOKENS});
     }
     if(!await allowed(request,env,now()))return response(429,{error:'RATE_LIMIT'});
     if(request.method==='GET'&&u.pathname==='/v1/ui/identity'){
@@ -102,7 +111,7 @@ export function createWorker({createProvider=provider,readPosition=position,read
      let address;
      try{address=agentAddress(addresses.length===1?addresses[0]:null);}catch{}
      if(address&&!await allowAgentLookup(env,now()))return response(429,{error:'AGENT_VERIFY_RATE_LIMIT'});
-     const data=await lookupAgent(address,{rpcUrl:env.AGENT_MAINNET_RPC_URL,now});
+     const data=await lookupAgent(address,{rpcUrl:env.AGENT_MAINNET_RPC_URL,now,fetcher:securityFetcher});
      const status={invalid_address:400,unavailable:503}[data.verificationStatus]??200;
      return response(status,data);
     }
@@ -155,11 +164,12 @@ export function createWorker({createProvider=provider,readPosition=position,read
      return response(200,{version:VERSION,...deliveredReport,delivery});
     }
     if(request.method==='POST'&&u.pathname==='/mcp'){
-     // Read a bounded stream, including when Content-Length is omitted.
-     const reader=request.body?.getReader();if(!reader)return response(400,{error:'EMPTY_BODY'});
-     const chunks=[];let size=0;for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return response(413,{error:'BODY_TOO_LARGE'});}chunks.push(value);}
-     const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
-     let x;try{x=JSON.parse(new TextDecoder().decode(bytes));}catch{return response(400,{error:'INVALID_JSON'});}
+     let x;
+     try{x=JSON.parse(await boundedBody(request));}
+     catch(error){
+      if(error.message==='BODY_TOO_LARGE')return response(413,{error:'BODY_TOO_LARGE'});
+      return response(400,{error:error.message==='EMPTY_BODY'?'EMPTY_BODY':'INVALID_JSON'});
+     }
      if(!x||x.jsonrpc!=='2.0'||typeof x.method!=='string')return response(400,{error:'INVALID_RPC'});
      if(x.id===undefined)return new Response(null,{status:202});
      let result;

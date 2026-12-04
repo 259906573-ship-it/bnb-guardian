@@ -1,5 +1,6 @@
-import { ADDRESS,HASH,NAME,GITHUB,BSC,esc,pair,tx,amount,date,nav,btn,ext,badge,k,title,field,copyBtn,explorer,safeSource,reportEnvironment,nice } from './base.js';
-import { passportView, policyView, precheckView, developerView } from './workbench.js';
+import { AGENT_GUARDIAN_VERSION } from '../src/version.js';
+import { ADDRESS,HASH,NAME,GITHUB,BSC,esc,pair,tx,amount,date,nav,btn,ext,badge,k,title,field,copyBtn,explorer,safeSource,reportEnvironment,nice,shortAddress } from './base.js';
+import { passportView, policyView, precheckView, developerView, quickStartView } from './workbench.js';
 
 const FEATURES=[
   ['verify','◎',['Verify an Agent ID against its address and check the identity at a specific block.','按指定区块核验 Agent ID 与地址的对应关系。']],
@@ -11,7 +12,7 @@ const FEATURES=[
 ];
 const featureLabel={verify:['Agent Verify','Agent 身份验证'],scan:['Agent Scan','Agent 安全扫描'],passport:['Agent Passport','Agent 安全护照'],
  policy:['Agent Policy','Agent 安全策略'],precheck:['Transaction Precheck','交易预检查'],developers:['Guardian MCP','Guardian MCP']};
-const pathMap={overview:'/',verify:'/verify',dashboard:'/dashboard',scan:'/scan',passport:'/passport',policy:'/policy',precheck:'/precheck',developers:'/developers'};
+const pathMap={overview:'/',verify:'/verify',dashboard:'/dashboard',scan:'/scan',passport:'/passport',policy:'/policy',precheck:'/precheck',developers:'/developers',activate:'/activate','quick-start':'/quick-start'};
 const pageNav=(state,key)=>`<a href="${pathMap[key]}" data-nav ${state.route===key?'aria-current="page"':''}>${esc(tx(state,key))}</a>`;
 export const addressForm=(s,action,button,address=s.address)=>`<form class="address-form" data-form="${action}">${field(tx(s,'address'),'address',address,{placeholder:'0x…',required:true})}<button class="button primary" type="submit">${esc(button)}</button></form>`;
 
@@ -25,19 +26,18 @@ export function requestState(s,key){
 export function shell(s,body){
   return `<header class="site-header"><div class="frame masthead">
    <a href="/" data-nav class="brand" aria-label="Agent Guardian"><img src="/media/icon-192.png" alt="" width="34" height="34"><span>Agent<span class="brand-accent"> Guardian</span></span></a>
-   <nav class="desktop-nav" aria-label="${esc(pair(s,'Primary navigation','主导航'))}">${['overview','scan','passport','policy','precheck','developers'].map(key=>pageNav(s,key)).join('')}</nav>
+   <nav class="desktop-nav" aria-label="${esc(pair(s,'Primary navigation','主导航'))}">${['overview','verify','dashboard','scan','passport','policy','precheck','developers'].map(key=>pageNav(s,key)).join('')}</nav>
    <div class="mast-actions"><a class="github" href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a>
    <div class="lang" aria-label="Language"><button type="button" data-action="language" data-lang="en" aria-pressed="${s.lang==='en'}">EN</button><button type="button" data-action="language" data-lang="zh" aria-pressed="${s.lang==='zh'}">中文</button></div>
    <button type="button" class="mobile-toggle" data-action="menu" aria-expanded="${s.menu}" aria-controls="mobile-nav" aria-label="${esc(pair(s,'Toggle navigation','展开导航'))}"><span aria-hidden="true">☰</span></button></div>
    </div><nav class="mobile-nav" id="mobile-nav" ${s.menu?'':'hidden'} aria-label="${esc(pair(s,'Mobile navigation','移动端导航'))}">${Object.keys(pathMap).map(key=>pageNav(s,key)).join('')}<a href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
    ${s.config.environment==='LOCAL_MOCK'?`<div class="environment-strip"><span>${tx(s,'demo')}</span><span>${esc(pair(s,'Local contract transactions only','仅本地合约交易'))}</span></div>`:''}
    </header>
-   ${s.route!=='overview'?`<div class="workbar"><div class="frame workbar-content"><nav aria-label="${esc(pair(s,'Workbench','控制台导航'))}">${['dashboard','verify','scan','passport','policy','precheck','developers'].map(key=>pageNav(s,key)).join('')}</nav><span class="environment-label"><i></i>${esc(s.config.environment==='LOCAL_MOCK'?tx(s,'demo'):tx(s,'live'))}</span></div></div>`:''}
    <main id="main" tabindex="-1">${body}</main>
    <footer class="footer"><div class="frame"><div class="footer-main"><a class="brand" href="/" data-nav><img src="/media/icon-192.png" alt="" width="30" height="30">Agent Guardian</a>
    <div class="footer-links">${ext(GITHUB,'GitHub')}<a href="/developers" data-nav>${pair(s,'API Documentation','API 文档')}</a>
    ${s.config.registryAddress&&s.config.environment!=='LOCAL_MOCK'?explorer(s,s.config.registryAddress,s.config.environment):`<span>${pair(s,'Smart Contract','智能合约')} · ${esc(s.config.environment==='LOCAL_MOCK'?pair(s,'Local Registry','本地 Registry'):tx(s,'notDeployed'))}</span>`}
-   ${ext('https://docs.bnbchain.org/','BNB Chain')}<a href="#disclaimer">${pair(s,'Security Disclaimer','安全声明')}</a><span class="mono">V1.0.2</span></div></div>
+   ${ext('https://docs.bnbchain.org/','BNB Chain')}<a href="#disclaimer">${pair(s,'Security Disclaimer','安全声明')}</a><span class="mono">${AGENT_GUARDIAN_VERSION}</span></div></div>
    <p id="disclaimer">${esc(tx(s,'disclaimer'))}</p></div></footer>`;
 }
 
@@ -51,7 +51,7 @@ function landing(s){
     <h1 id="hero-title">${en?'Every AI Agent<br>Needs a <em>Guardian.</em>':'每个 AI Agent<br>都需要一位<em>守护者。</em>'}</h1>
     <p class="hero-kicker">${pair(s,'Trust your Agent. Verify its actions.','信任你的 Agent，验证它的每一次行动。')}</p>
     <p class="hero-sub">${pair(s,'Verify Agent identities, detect wallet risks, register security policies and check transactions before execution.','验证 Agent 身份、检测钱包风险、登记安全策略，并在交易执行前完成检查。')}</p>
-    <div class="actions">${nav(s,'/scan',tx(s,'start'),'primary')}${nav(s,'/developers',tx(s,'explore'))}</div>
+    <div class="actions">${nav(s,'/activate',pair(s,'Get Started','开始使用'),'primary')}${nav(s,'/scan',tx(s,'start'))}${nav(s,'/developers',tx(s,'explore'))}</div>
     <div class="hero-meta"><span class="status-dot"></span>${esc(s.config.environment==='LOCAL_MOCK'?tx(s,'demo'):tx(s,'live'))}<span class="vertical"></span><a href="/dashboard" data-nav>${pair(s,'Open dashboard','打开安全控制台')}</a></div>
   </div><div class="hero-art">
     <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="orbit-cross">+</div>
@@ -70,9 +70,9 @@ function landing(s){
  </div>`;
 }
 
-function verifyView(s){
+function verifyView(s,{guided=false}={}){
  const r=s.identity;
- return `<div class="frame product">${title(pair(s,'Identity registry','身份登记系统'),tx(s,'verify'),pair(s,'Verify a public BSC wallet or check a .ai handle. No wallet connection is needed.','验证公开 BSC 钱包或查询 .ai 名称状态，无需连接钱包。'))}
+ return `<div${guided?'':' class="frame product"'}>${(guided?'':title(pair(s,'Identity registry','身份登记系统'),tx(s,'verify'),pair(s,'Verify a public BSC wallet or check a .ai handle. No wallet connection is needed.','验证公开 BSC 钱包或查询 .ai 名称状态，无需连接钱包。')))}
  <section class="panel"><form class="verify-form" data-form="verify">
  ${field(pair(s,'BSC address or .ai name','BSC 地址或 .ai 名称'),'lookup',s.lookup,{placeholder:'.ai / 0x…',required:true})}
  ${field(pair(s,'Known wallet address (optional for .ai)','已知钱包地址（查 .ai 时选填）'),'corroborate',s.corroborate,{placeholder:'0x…'})}
@@ -80,12 +80,12 @@ function verifyView(s){
  <p class="muted">${pair(s,'Name checks expose registration status. Enter the wallet address you already know to verify the match. Verified means Agent ID ownership.','名称查询显示登记状态。输入你已知的钱包地址即可核对是否匹配。已验证表示持有 Agent ID。')}</p>
  ${requestState(s,'verify')}</section>
  ${r?`<section class="panel result-panel"><header class="panel-head"><h2>${tx(s,'identity')}</h2>${badge(s,r.verificationStatus)}</header>
- <dl class="kv-grid">${k(pair(s,'Agent name','Agent 名称'),esc(r.agentName??'—'))}${k(tx(s,'address'),r.address?`<span class="mono wrap">${esc(r.address)}</span>`:'—')}
+ <dl class="kv-grid">${k(pair(s,'Agent name','Agent 名称'),esc(r.agentName??'—'))}${k(tx(s,'address'),shortAddress(s,r.address))}
  ${k(pair(s,'Agent ID held','持有 Agent ID'),r.hasAgentId!==null&&r.hasAgentId!==undefined?tx(s,r.hasAgentId?'YES':'NO'):'—')}
  ${k(tx(s,'network'),esc('BSC · 56'))}${k(tx(s,'block'),esc(r.blockNumber??'—'))}${k(tx(s,'time'),esc(date(s,r.checkedAt)))}
  ${k(pair(s,'Official identity contract','官方身份合约'),`<span class="mono wrap">${esc(r.sourceContract??'—')}</span>`)}
  ${k('BscScan',ext(r.address&&ADDRESS.test(r.address)?BSC+'/address/'+r.address:r.sourceContract&&ADDRESS.test(r.sourceContract)?BSC+'/address/'+r.sourceContract:null,pair(s,'View on BscScan','在 BscScan 查看')))}</dl>
- <div class="actions">${r.address?nav(s,'/scan',tx(s,'start'),'primary'):''}</div></section>`:`<div class="empty-state"><span>◎</span><h2>${tx(s,'ready')}</h2><p class="muted">${pair(s,'Identity results include the chain, block and observation time.','查询结果包含链、区块和观测时间。')}</p></div>`}</div>`;
+ <div class="actions">${r.address&&!guided?nav(s,'/scan',tx(s,'start'),'primary'):''}</div></section>`:`<div class="empty-state"><span>◎</span><h2>${tx(s,'ready')}</h2><p class="muted">${pair(s,'Identity results include the chain, block and observation time.','查询结果包含链、区块和观测时间。')}</p></div>`}</div>`;
 }
 
 function tiles(s,r){
@@ -107,7 +107,7 @@ function dashboardView(s){
  const r=s.report;
  return `<div class="frame product">${title(pair(s,'Guardian Workbench','Guardian 工作台'),pair(s,'Security Dashboard','安全控制台'),pair(s,'See the current identity, scan scope and security records in one place.','集中查看当前身份、扫描范围与安全记录。'))}
   <section class="panel dashboard-top">${addressForm(s,'scan',pair(s,'Run Security Scan','运行安全扫描'))}
-  <dl class="kv-grid">${k(tx(s,'identity'),r?badge(s,r.agentIdentity?.status):'—')}${k(tx(s,'address'),`<span class="mono wrap">${esc(r?.walletAddress??'—')}</span>`)}
+  <dl class="kv-grid">${k(tx(s,'identity'),r?badge(s,r.agentIdentity?.status):'—')}${k(tx(s,'address'),shortAddress(s,r?.walletAddress))}
   ${k(tx(s,'network'),esc(r?reportEnvironment(s,r.environment):tx(s,'network')))}${k(tx(s,'lastscan'),esc(date(s,r?.scannedAt))+(r?`<br><span class="muted" data-expiry="${esc(Date.parse(r.scannedAt)+900000)}" data-expiry-kind="scan"></span>`:''))}</dl>${requestState(s,'scan')}</section>
   ${tiles(s,r)}
   <section class="quick-links">
@@ -172,13 +172,14 @@ function scanView(s){
  return `<div class="frame product">${title(pair(s,'Wallet intelligence','钱包风险信息'),tx(s,'scan'),pair(s,'Review supported balances, live allowances and Venus Core risk at a recorded block.','在固定区块查看支持范围内的余额、当前授权和 Venus Core 风险。'))}
  <section class="panel">${addressForm(s,'scan',pair(s,'Run Security Scan','运行安全扫描'))}${requestState(s,'scan')}
  ${s.config.environment==='LOCAL_MOCK'?btn('demo-report',pair(s,'Load seeded demo report','加载已登记的演示报告'),'tiny'):''}</section>
- ${r?`<div class="scan-status"><span class="environment-pill">${esc(reportEnvironment(s,r.environment))}</span><span class="mono wrap">${esc(r.walletAddress)}</span><span>${tx(s,'block')} ${esc(r.blockNumber)}</span><span data-expiry="${esc(Date.parse(r.scannedAt)+900000)}" data-expiry-kind="scan"></span></div>
+ ${r?`<div class="scan-status"><span class="environment-pill">${esc(reportEnvironment(s,r.environment))}</span><span>${shortAddress(s,r.walletAddress)}</span><span>${tx(s,'block')} ${esc(r.blockNumber)}</span><span data-expiry="${esc(Date.parse(r.scannedAt)+900000)}" data-expiry-kind="scan"></span></div>
+ ${scanSummary(s,r)}
  ${tiles(s,r)}
  <div class="scan-grid">
  <section id="scan-identity" class="panel"><header class="panel-head"><h2>${tx(s,'identity')}</h2>${badge(s,r.agentIdentity?.status)}</header><dl class="kv-grid">${k(pair(s,'Agent name','Agent 名称'),esc(r.agentIdentity?.agentName??'—'))}${k(tx(s,'lastscan'),esc(date(s,r.scannedAt)))}</dl></section>
  <section id="assets" class="panel"><header class="panel-head"><h2>${tx(s,'assets')}</h2>${sourceLink(s,r.coverage?.assets?.source)}</header><p class="muted">${pair(s,'Tracked balances only. USD portfolio value is unavailable.','仅显示已跟踪余额，暂无美元资产总值。')}</p>
  ${table([tx(s,'symbol'),tx(s,'balance'),tx(s,'contract'),tx(s,'status')],(r.assets??[]).map(a=>[`<strong>${esc(a.symbol)}</strong>`,esc(amount(a.balanceRaw,a.decimals)),a.address?`<span class="mono wrap">${esc(a.address)}</span>`:pair(s,'Native asset','原生资产'),a.error?esc(localState(s,a.error)):pair(s,'Read','已读取')]))}</section>
- <section id="approvals" class="panel"><header class="panel-head"><h2>${pair(s,'Token Approvals','代币授权')}</h2><span class="muted">${esc(r.approvals?.length??0)} ${pair(s,'checked pairs','组已检查')}</span></header>
+ <section id="approvals" class="panel"><header class="panel-head"><h2>${pair(s,'Token Approvals','代币授权')}</h2><span class="muted">${esc(r.approvals?.filter(a=>a.allowanceRaw!=null).length??0)} ${pair(s,'checked pairs','组已检查')}</span></header>
  <p class="muted">${pair(s,'Current allowances within the listed token and spender pairs. Historical approvals and other pairs are outside coverage.','以下为所列代币和授权对象组合的当前额度。历史授权与其他组合不在覆盖范围。')}</p>
  ${table([tx(s,'symbol'),tx(s,'spender'),tx(s,'allowance'),tx(s,'status')],(r.approvals??[]).map(a=>[`<span class="mono wrap">${esc(r.assets?.find(x=>x.address===a.token)?.symbol??a.token)}</span>`,`<strong>${esc(a.name??tx(s,'unknown'))}</strong><br><span class="mono wrap muted">${esc(a.spender)}</span>`,a.unlimited?badge(s,'MEDIUM',tx(s,'unlimited')):esc(amount(a.allowanceRaw,r.assets?.find(x=>x.address===a.token)?.decimals??18)),esc(localState(s,a.error??a.relationship))]))}
  </section>
@@ -197,4 +198,39 @@ function scanView(s){
  </div>`:`<div class="empty-state"><span>⌁</span><h2>${pair(s,'No scan yet','暂无扫描报告')}</h2><p class="muted">${pair(s,'Enter a public wallet address to review the verified scope.','输入公开钱包地址即可查看已核验的范围。')}</p></div>`}</div>`;
 }
 
-export const views={overview:landing,verify:verifyView,dashboard:dashboardView,scan:scanView,passport:passportView,policy:policyView,precheck:precheckView,developers:developerView};
+function scanSummary(s,r){
+ const assets=r.assets??[], approvals=r.approvals??[], venus=r.defiPositions?.[0];
+ const assetsRead=assets.filter(row=>row.balanceRaw!=null).length;
+ const pairsRead=approvals.filter(row=>row.allowanceRaw!=null).length;
+ const active=approvals.filter(row=>row.allowanceRaw!=null&&BigInt(row.allowanceRaw)>0n).length;
+ const serious=(r.findings??[]).filter(row=>['HIGH','CRITICAL'].includes(row.severity));
+ const venusState=venus?.status==='KNOWN'?pair(s,'Venus Core position checked.','已检查 Venus Core 仓位。')
+   :venus?.status==='NOT_APPLICABLE'?pair(s,'Venus Core checked · no covered position.','已检查 Venus Core，覆盖范围内无仓位。')
+   :pair(s,'Venus Core data incomplete or unavailable.','Venus Core 查询不完整或不可用。');
+ const findings=(r.findings??[]).filter(row=>!['COVERAGE_LIMITED'].includes(row.code));
+ return `<section class="panel"><header class="panel-head"><h2>${pair(s,'Scan summary','扫描摘要')}</h2>${badge(s,r.riskLevel)}</header>
+ ${serious.length?`<div class="notice alert"><b>${pair(s,'Confirmed high-risk findings','已确认的高风险项')}</b><ul>${serious.map(row=>`<li>${esc(localState(s,row.code))}</li>`).join('')}</ul><a data-nav href="/scan#findings">${tx(s,'riskdetail')}</a></div>`:''}
+ <ul class="summary-list"><li>${pair(s,'Agent ID: ','Agent ID：')}${badge(s,r.agentIdentity?.status)}</li>
+ <li>${esc(pair(s,`${assetsRead} of ${assets.length} listed assets checked.`,`已读取 ${assetsRead} / ${assets.length} 项列出的资产。`))}</li>
+ <li>${esc(pair(s,`${pairsRead} of ${approvals.length} token-spender pairs checked.`,`已读取 ${pairsRead} / ${approvals.length} 组代币授权。`))}
+ ${pairsRead?esc(active?pair(s,` ${active} active allowances found.`,` 发现 ${active} 项有效授权。`):pair(s,' No active allowances found within checked pairs.',' 已查组合未发现有效授权。')):''}</li>
+ <li>${venusState}</li><li>${findings.length?pair(s,'Verified findings are listed in the report.','报告列出了已核实的发现。'):pair(s,'No findings reported within available evidence.','已有证据范围内未报告风险发现。')}</li>
+ <li>${pair(s,'Risks outside coverage remain unknown.','覆盖范围之外的风险仍未知。')}</li></ul></section>`;
+}
+
+function activationView(s){
+ const wallet=s.activationWallet, report=wallet&&s.report?.walletAddress?.toLowerCase()===wallet.toLowerCase()?s.report:null;
+ const steps=[[ 'Verify Agent ID','核验 Agent ID' ],['Run Free Security Scan','运行免费安全扫描'],['Activate Security Passport','激活安全护照']];
+ const wrap=(index,body)=>`<section class="panel"><header class="panel-head"><h2>${index+1}. ${pair(s,...steps[index])}</h2></header>${body}</section>`;
+ return `<div class="frame product">${title('',pair(s,'Activate Your Guardian','激活你的 Guardian'))}
+ ${wrap(0,verifyView(s,{guided:true}))}
+ ${wrap(1,wallet?`<div class="actions">${btn('activation-rescan',pair(s,'Run Free Security Scan','运行免费安全扫描'),'primary')}</div>
+ ${requestState(s,'scan')}${report?scanSummary(s,report):''}`:pair(s,'Verify the wallet address in step 1.','请在第一步核验钱包地址。'))}
+ ${wrap(2,report?`<code class="wrap">${esc(report.reportHash)}</code>
+ <div class="actions">${nav(s,'/scan#findings',pair(s,'View full report','查看完整报告'))}${btn('download-report',pair(s,'Download JSON','下载 JSON'))}
+ ${s.config.registryAddress?btn('activation-passport',pair(s,'Register Passport','登记护照'),'primary'):badge(s,'NOT_DEPLOYED')}</div>
+ <p class="muted">${pair(s,'You can keep the report without registering a passport. When the Registry is available, review a zero-BNB contract call in the official wallet and confirm personally.','无需登记护照即可保存报告。登记合约可用时，请在官方钱包中审阅原生金额为 0 BNB 的合约调用，并由本人确认。')}</p>`:pair(s,'Complete the scan to generate your report hash.','完成扫描即可生成报告哈希。'))}
+ </div>`;
+}
+
+export const views={overview:landing,verify:verifyView,dashboard:dashboardView,scan:scanView,passport:passportView,policy:policyView,precheck:precheckView,developers:developerView,activate:activationView,'quick-start':quickStartView};

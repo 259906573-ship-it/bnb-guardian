@@ -10,6 +10,9 @@ export default defineConfig({
   build:{outDir,emptyOutDir:true},
   plugins:[{name:'public-interface-documents',async closeBundle(){
     await mkdir(outDir+'guide',{recursive:true});
-    await Promise.all(guides.map(name=>copyFile(new URL('../docs/'+name,import.meta.url),outDir+'guide/'+name)));
+    await Promise.all([
+      ...guides.map(name=>copyFile(new URL('../docs/'+name,import.meta.url),outDir+'guide/'+name)),
+      copyFile(new URL('../scripts/examples/agent-integration.mjs',import.meta.url),outDir+'guide/agent-integration.mjs')
+    ]);
   }}]
 });

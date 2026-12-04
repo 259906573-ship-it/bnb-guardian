@@ -1,6 +1,6 @@
-const pages=new Set(['/','/verify','/dashboard','/scan','/passport','/policy','/precheck','/developers']);
+const pages=new Set(['/','/verify','/dashboard','/scan','/passport','/policy','/precheck','/developers','/activate','/quick-start']);
 const fileType={ '.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8',
-  '.md':'text/plain; charset=utf-8','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8' };
+  '.mjs':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8' };
 
 export const siteSecurity={
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",

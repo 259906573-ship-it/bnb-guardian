@@ -1,4 +1,4 @@
-# Agent Guardian V1.0.1 交易预检查
+# Agent Guardian V1.0.3 交易预检查
 
 `POST /v1/agent/precheck` 接受 `walletAddress`、`chainId`、`to`、`valueWei`（原生 wei 十进制字符串）、`data`。可提交希望使用的 `policyVersion` 与 `policyHash`。REST 也接受 `address`、`value` 和 `expectedPolicyHash` 作为对应字段的单独替代。多种命名同时传入会拒绝。MCP 使用标准字段。该接口排除用户传入的已审批标记或每日累积金额。
 
@@ -18,3 +18,10 @@
 输出包括 `decision`、`riskLevel`、`checks`、`reasons`、中英文 `reasonDetails`、策略版本与哈希、`simulated`、`simulation`、区块、有效期和 `requiresHumanApproval`。模拟成功只覆盖当前快照。钱包负责实际确认，接口始终返回 `broadcast=false`。安全策略登记不会接管链上账户。
 
 [本地 ALLOW / DENY / UNKNOWN 完整实测样例](examples/phase03-local.json) · [策略和字段约定](ARCHITECTURE.md)
+
+## 结果绑定
+
+- `proposalHash` 将钱包、目的地址、链、十进制原生 wei、完整 calldata、预期策略版本及哈希绑定。地址与 calldata 统一为小写，缺省策略项为 null。
+- `resultHash` 绑定提案摘要、检查网络及请求网络、Registry、实际策略版本及哈希、区块高度及哈希、结果、人工确认要求和有效期。它校验关联完整性，服务通过 HTTPS 认证来源。
+- 两种摘要均为确定性 JSON 的 UTF-8 Keccak-256，实现为 `transactionProposalHash` 和 `precheckResultHash`。同输入同区块的 HTTP 和 MCP 判断一致，查询时刻不同可以产生不同的结果摘要。
+- 集成方在签名前重新比对当前提案及策略。遇到 DENY、UNKNOWN、结果过期、上下文改动或仍待人工确认时停止。超过快照有效期、证据丢失或登记策略变更时重新检查。

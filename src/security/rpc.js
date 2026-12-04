@@ -29,6 +29,30 @@ export function securitySettings(env = {}) {
   return { local, chainId, url: url.href, environment: local ? 'LOCAL_MOCK' : 'BSC_MAINNET' };
 }
 
+async function rpcJson(response) {
+  const limit=512*1024;
+  const reader=response.body?.getReader();
+  if(!reader)throw new SecurityError('RPC_MALFORMED');
+  if(Number(response.headers.get('Content-Length'))>limit){
+    await reader.cancel();
+    throw new SecurityError('RPC_RESULT_TOO_LARGE');
+  }
+  const decoder=new TextDecoder();
+  let size=0, raw='';
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    size+=value.byteLength;
+    if(size>limit){
+      await reader.cancel();
+      throw new SecurityError('RPC_RESULT_TOO_LARGE');
+    }
+    raw+=decoder.decode(value,{stream:true});
+  }
+  try{return JSON.parse(raw+decoder.decode());}
+  catch{throw new SecurityError('RPC_MALFORMED');}
+}
+
 export async function createSnapshot(env, { fetcher = fetch, now = Date.now } = {}) {
   const settings = securitySettings(env);
   const deadline = now() + 15_000;
@@ -51,7 +75,7 @@ export async function createSnapshot(env, { fetcher = fetch, now = Date.now } = 
       if ([408,429,502,503,504].includes(response.status)) throw new SecurityError('RPC_TRANSIENT');
       if (response.status >= 300 && response.status < 400) throw new SecurityError('RPC_REDIRECT_DENIED');
       if (!response.ok) throw new SecurityError('RPC_HTTP_ERROR');
-      const rpc = await response.json();
+      const rpc = await rpcJson(response);
       if (rpc?.id !== id || rpc.jsonrpc !== '2.0') throw new SecurityError('RPC_MALFORMED');
       if (rpc.error) {
         const revert = method === 'eth_call' && (rpc.error.code === 3 || /^(execution reverted|vm execution error: revert)/i.test(rpc.error.message ?? ''));

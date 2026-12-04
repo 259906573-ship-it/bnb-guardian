@@ -1,9 +1,10 @@
 import { test,expect } from '@playwright/test';
-import { existsSync,readFileSync } from 'node:fs';
+import { existsSync,mkdirSync,readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const live='http://127.0.0.1:18841';
 const demo='http://127.0.0.1:18842';
-const screenshotDir=fileURLToPath(new URL('../../docs/screenshots/phase04/',import.meta.url));
+const screenshotDir=fileURLToPath(new URL('../../work/phase56/screenshots/',import.meta.url));
+mkdirSync(screenshotDir,{recursive:true});
 const reportPath=fileURLToPath(new URL('../../work/phase03-live-report.json',import.meta.url));
 const observed=existsSync(reportPath)?JSON.parse(readFileSync(reportPath,'utf8')):null;
 const holder=process.env.LIVE_AGENT_ADDRESS??observed?.walletAddress;
@@ -56,7 +57,7 @@ test('live Verify accepts address and official name association, then scans the 
  await page.locator('#lookup').fill(holder);
  await scope(page).getByRole('button',{name:'Verify identity',exact:true}).click();
  await expect(scope(page).getByText('VERIFIED',{exact:true}).first()).toBeVisible({timeout:25000});
- await expect(scope(page).getByText(holder,{exact:false}).first()).toBeVisible();
+ await expect(scope(page).getByRole('button',{name:'Copy address',exact:true})).toHaveAttribute('data-copy',new RegExp(holder,'i'));
  if(name){
   await page.locator('#lookup').fill(name);
   await scope(page).getByRole('button',{name:'Verify identity',exact:true}).click();
@@ -159,6 +160,7 @@ test('local browser dashboard, passport, policy and three precheck decisions wit
  await capture(page,'04-passport');
  await go(page,'Policy');
  await scope(page).getByRole('button',{name:'Read policy',exact:true}).click();
+ await scope(page).getByText('Advanced Details',{exact:true}).click({timeout:12000});
  await expect(scope(page).getByText('PASS',{exact:true}).first()).toBeVisible({timeout:12000});
  await expect(scope(page).getByText('Registered Policy — Not Wallet-Enforced',{exact:true})).toBeVisible();
  await page.locator('#policyName').fill('Demo session policy');
@@ -184,7 +186,7 @@ test('local browser dashboard, passport, policy and three precheck decisions wit
  await page.getByRole('button',{name:'EN',exact:true}).click();
  await scope(page).getByRole('button',{name:'Daily data unavailable',exact:true}).click();
  await expect(scope(page).locator('.decision-intro')).toContainText('UNKNOWN',{timeout:12000});
- await expect(scope(page).getByText('Complete daily BNB spending evidence is unavailable.')).toBeVisible();
+ await expect(scope(page).getByText('Complete daily BNB spending evidence is unavailable.').first()).toBeVisible();
  const conf=await(await request.get(demo+'/v1/ui/config')).json();
  const response=await request.post(demo+'/mcp',{data:{jsonrpc:'2.0',id:7,method:'tools/call',params:{name:'agent_transaction_precheck',arguments:conf.demo.cases.unlimited}}});
  expect(response.ok()).toBeTruthy();
@@ -202,7 +204,8 @@ test('mainnet shows undeployed Registry and local presets cannot impersonate a l
  await expect(scope(page).getByRole('button',{name:'Registration parameters',exact:true})).toBeDisabled();
  await go(page,'Precheck');
  await scope(page).getByRole('button',{name:'Unknown contract',exact:true}).click();
- await expect(scope(page).locator('.decision-intro')).toContainText('DENY');
+ await expect(scope(page).locator('.decision-panel')).toContainText('DENY');
+ await expect(scope(page).locator('.decision-intro')).toHaveCount(0);
  await expect(scope(page).getByText('RECORDED LOCAL DEMO · CHAIN 31337')).toBeVisible();
  await scope(page).locator('#walletAddress').fill(publicSample);
  await expect(scope(page).locator('.decision-intro')).toHaveCount(0);
@@ -232,9 +235,9 @@ test('developer page copies a real MCP request and provides the official CLI flo
  await capture(page,'07-developers');
 });
 
-test('eight routes refresh at five widths in both languages and mobile navigation remains usable',async({page})=>{
+test('ten routes refresh at five widths in both languages and mobile navigation remains usable',async({page})=>{
  await open(page,live);
- const paths=['/','/verify','/dashboard','/scan','/passport','/policy','/precheck','/developers'];
+ const paths=['/','/verify','/dashboard','/scan','/passport','/policy','/precheck','/developers','/activate','/quick-start'];
  for(const lang of ['en','zh']){
   if(lang==='zh')await page.getByRole('button',{name:'中文',exact:true}).click();
   for(const path of paths){
@@ -255,4 +258,106 @@ test('eight routes refresh at five widths in both languages and mobile navigatio
  await expect(scope(page).getByRole('heading',{name:'身份验证',exact:true})).toBeVisible();
  await page.reload();
  await expect(scope(page).getByRole('heading',{name:'身份验证',exact:true})).toBeVisible();
+});
+
+test('mobile onboarding verifies a real holder, reviews evidence and exposes a downloadable report',async({page})=>{
+ test.skip(!holder,'A public BSC Agent ID holder is required');
+ await page.setViewportSize({width:390,height:844});
+ await open(page,live);
+ await go(page,'Get Started');
+ await expect(scope(page).getByRole('heading',{name:'Activate Your Guardian'})).toBeVisible();
+ await page.locator('#lookup').fill(holder);
+ await scope(page).getByRole('button',{name:'Verify identity'}).click();
+ await expect(scope(page).getByText('VERIFIED',{exact:true})).toBeVisible({timeout:25000});
+ await scope(page).getByRole('button',{name:'Run Free Security Scan'}).click();
+ await expect(scope(page).getByRole('heading',{name:'Scan summary'})).toBeVisible({timeout:25000});
+ await expect(scope(page).getByText('Risks outside coverage remain unknown.')).toBeVisible();
+ await expect(scope(page).getByText('Not Deployed',{exact:true})).toBeVisible();
+ const download=page.waitForEvent('download');
+ await scope(page).getByRole('button',{name:'Download JSON'}).click();
+ expect((await download).suggestedFilename()).toBe('agent-guardian-report.json');
+ await noOverflow(page,'mobile activation with live data');
+ await capture(page,'10-mobile-activation');
+});
+
+test('precheck immediately invalidates a result on proposal, wallet, network and policy version edits',async({page})=>{
+ await open(page,demo+'/precheck');
+ const finite=scope(page).getByRole('button',{name:'Finite approval',exact:true});
+ for(const [field,value] of [['#valueWei','1'],['#walletAddress',publicSample],['#chainId','56'],['#policyVersion','2']]){
+   await finite.click();
+   await expect(scope(page).locator('.decision-intro')).toContainText('ALLOW');
+   await expect(scope(page).getByText('Awaiting Human Approval',{exact:true})).toBeVisible();
+   if(field==='#policyVersion')await scope(page).locator('.policy-pin summary').click();
+   await scope(page).locator(field).fill(value);
+   await expect(scope(page).locator('.decision-intro')).toHaveCount(0);
+   await expect(scope(page).getByText('Transaction changed. Run a fresh check.')).toBeVisible();
+ }
+});
+
+test('an expired or out-of-order response cannot display a current decision',async({page})=>{
+ await page.clock.install();
+ await open(page,demo+'/precheck');
+ const finite=scope(page).getByRole('button',{name:'Finite approval',exact:true});
+ await finite.click();
+ await expect(scope(page).locator('.decision-intro')).toContainText('ALLOW');
+ await page.clock.fastForward(46_000);
+ await expect(scope(page).locator('.decision-intro')).toHaveCount(0);
+ await expect(scope(page).getByText('Expired · check again')).toBeVisible();
+ await page.clock.setSystemTime(Date.now());
+ let release;
+ const hold=new Promise(resolve=>{release=resolve;});
+ let requestArrival;
+ const received=new Promise(resolve=>{requestArrival=resolve;});
+ await page.route('**/v1/agent/precheck',async route=>{
+   const response=await route.fetch();
+   const finiteRequest=!route.request().postDataJSON().data.endsWith('f'.repeat(64));
+   if(finiteRequest){requestArrival();await hold;}
+   await route.fulfill({response}).catch(()=>{});
+ });
+ await finite.click();
+ await received;
+ await scope(page).getByRole('button',{name:'Unlimited approval',exact:true}).click();
+ await expect(scope(page).locator('.decision-intro')).toContainText('DENY');
+ release();
+ await expect(scope(page).locator('.decision-intro')).toContainText('DENY');
+});
+
+test('public Passport address refreshes current validity and produces a QR share image with configured HTTPS',async({page,request})=>{
+ const cfg=await(await request.get(demo+'/v1/ui/config')).json();
+ const row=await(await request.get(demo+'/v1/agent/passport?address='+cfg.demo.walletAddress)).json();
+ const origin='https://guardian.example.com';
+ let uiStatus='ACTIVE';
+ await page.route('**/v1/ui/config',route=>route.fulfill({json:{
+   version:cfg.version,environment:'BSC_MAINNET',chainId:56,registryAddress:row.sourceContract,publicPassportOrigin:origin,tokens:[]
+ }}));
+ await page.route('**/v1/agent/passport?*',route=>{
+   expect(new URL(route.request().url()).searchParams.get('address')).toBe(row.address);
+   return route.fulfill({json:{...row,status:uiStatus,environment:'BSC_MAINNET',chainId:56,
+     record:{...row.record,revoked:uiStatus!=='ACTIVE',valid:uiStatus==='ACTIVE'}}});
+ });
+ await page.route('**/v1/agent/verify?*',route=>route.fulfill({json:{chainId:56,address:row.address,agentName:'example.ai',verificationStatus:'verified_holder'}}));
+ await open(page,live+'/passport?address='+row.address);
+ await expect(scope(page).getByText('example.ai',{exact:true})).toBeVisible();
+ await expect(scope(page).getByText('ACTIVE',{exact:true})).toBeVisible();
+ const download=page.waitForEvent('download');
+ await scope(page).getByRole('button',{name:'Download share card'}).click();
+ await (await download).saveAs(screenshotDir+'passport-qr-test-fixture.png');
+ await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:live});
+ await scope(page).getByRole('button',{name:'Copy X share text'}).click();
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(origin+'/passport?address='+row.address);
+ uiStatus='INACTIVE';
+ await page.reload();
+ await expect(scope(page).getByText('INACTIVE',{exact:true})).toBeVisible();
+});
+
+test('Quick Start uses the active origin and serves a standalone unsigned example',async({page})=>{
+ await open(page,demo+'/developers');
+ await go(page,'Quick Start');
+ await expect(scope(page).getByRole('heading',{level:1})).toContainText('Quick Start');
+ const cmd=scope(page).getByText('node agent-integration.mjs '+demo+' --demo',{exact:true});
+ await expect(cmd).toBeVisible();
+ const script=await page.request.get(demo+'/guide/agent-integration.mjs');
+ expect(script.ok()).toBeTruthy();
+ expect(await script.text()).toContain('unsigned approval proposal');
+ await capture(page,'11-quick-start');
 });

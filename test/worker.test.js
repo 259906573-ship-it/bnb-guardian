@@ -16,3 +16,14 @@ test('MCP calls contain current version; malformed and oversized bodies are boun
 test('No public HTTP scheduler or signing route is exposed',async()=>{const f=fixture();assert.equal((await f.worker.fetch(request('/trigger-cron',{method:'POST'}),f.env)).status,404);assert.equal((await f.worker.fetch(request('/execute',{method:'POST'}),f.env)).status,404);});
 test('RPC transport blocks signing and broadcast before touching the network',async()=>{let called=0;const transport=rpcTransport(network.rpcUrl,async()=>{called++;return Response.json({result:'0x61'});},1);await assert.rejects(transport.request({method:'eth_sendRawTransaction',params:['0x']}),/METHOD_DENIED/);assert.equal(called,0);assert.equal(await transport.request({method:'eth_chainId'}),'0x61');await assert.rejects(transport.request({method:'eth_chainId'}),/BUDGET_EXCEEDED/);assert.equal(called,1);});
 test('Private-key URL credentials and unsupported schemes are refused',()=>{assert.throws(()=>rpcTransport('https://user:secret@example.org'),/HTTPS_REQUIRED/);assert.throws(()=>rpcTransport('http://example.org'),/HTTPS_REQUIRED/);});
+
+test('production worker rejects the local fixture mode and cross-origin review requests',async()=>{
+ const worker=createWorker();
+ const base='https://guardian.example';
+ const config=await worker.fetch(new Request(base+'/v1/ui/config'),{PUBLIC_BASE_URL:base,AGENT_SECURITY_MODE:'local'});
+ assert.equal(config.status,503);
+ assert.equal((await config.json()).error,'LOCAL_SECURITY_ENVIRONMENT_DISABLED');
+ const cross=await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:{origin:'https://other.example'},body:'{}'}),{PUBLIC_BASE_URL:base});
+ assert.equal(cross.status,403);
+ assert.equal((await cross.json()).error,'ORIGIN_DENIED');
+});

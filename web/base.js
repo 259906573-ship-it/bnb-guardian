@@ -27,7 +27,7 @@ export function date(state,value){
   if(value===undefined||value===null||value===0)return '—';
   const d=new Date(typeof value==='number'?value*1000:value);
   if(!Number.isFinite(d.valueOf()))return '—';
-  return new Intl.DateTimeFormat(state.lang==='zh'?'zh-CN':'en-GB',{dateStyle:'medium',timeStyle:'medium'}).format(d);
+  return new Intl.DateTimeFormat(state.lang==='zh'?'zh-CN':'en-GB',{dateStyle:'medium',timeStyle:'medium',timeZone:'UTC'}).format(d)+' UTC';
 }
 export const hrefFor=(type,value)=>((type==='address'?ADDRESS:HASH).test(value??''))?BSC+'/'+type+'/'+value:null;
 export function safeSource(value){
@@ -50,5 +50,6 @@ export const k=(label,value)=>`<div class="kv"><dt>${esc(label)}</dt><dd>${value
 export const title=(label,heading,description='')=>`<div class="section-title"><div class="eyebrow">${esc(label)}</div><h1>${esc(heading)}</h1>${description?`<p>${esc(description)}</p>`:''}</div>`;
 export const field=(label,name,value='',options={})=>`<label class="field"><span>${esc(label)}</span><input id="${name}" name="${name}" value="${esc(value)}" placeholder="${esc(options.placeholder??'')}" ${options.required?'required':''} ${options.mode?`inputmode="${options.mode}"`:''} autocomplete="off" spellcheck="false"></label>`;
 export const copyBtn=(state,value,label=tx(state,'copy'))=>btn('copy',label,'tiny',`data-copy="${esc(value)}"`);
+export const shortAddress=(state,value)=>addressOk(value)?`<span class="mono">${esc(value.slice(0,8)+'…'+value.slice(-4))}</span> ${copyBtn(state,value,pair(state,'Copy address','复制地址'))}`:'—';
 export const explorer=(state,address,environment,kind='address')=>environment!=='LOCAL_MOCK'?ext(hrefFor(kind,address),pair(state,'View on BscScan','在 BscScan 查看')):'';
 export const reportEnvironment=(state,env)=>env==='LOCAL_MOCK'?tx(state,'demo'):tx(state,'live');

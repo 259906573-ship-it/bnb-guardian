@@ -34,7 +34,7 @@ export async function localSecurityFixture() {
       try { return Response.json({ ...shell,result:await connection.provider.request({method:request.method,params:request.params}) }); }
       catch(error) { return Response.json({ ...shell,error:{code:/revert/i.test(error.message)?3:-32000,message:error.message} }); }
     }
-    const worker=createWorker({securityFetcher:fetcher});
+    const worker=createWorker({allowLocalSecurity:true,securityFetcher:fetcher});
     async function call(path,body) {
       const response=await worker.fetch(new Request(BASE+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}),env);
       return { status:response.status,data:await response.json() };

@@ -1,5 +1,6 @@
 import '@fontsource-variable/geist';
 import './style.css';
+import { AGENT_GUARDIAN_VERSION } from '../src/version.js';
 import { shell, views } from './views.js';
 import { addressOk, NAME, HASH, pair, tx, esc, hrefFor, date } from './base.js';
 
@@ -13,11 +14,11 @@ const state={
 };
 const app=document.querySelector('#app'), toastNode=document.querySelector('#toast');
 const controllers=new Map();
-let generation=0, toastTimer=null;
+let generation=0, proposalRevision=0, toastTimer=null;
 const t=(en,zh)=>pair(state,en,zh);
 const values=form=>Object.fromEntries(new FormData(form));
 const validHash=value=>HASH.test(value??'');
-let recorded;
+
 function toast(message){
  clearTimeout(toastTimer);toastNode.textContent=message;toastNode.classList.add('visible');
  toastTimer=setTimeout(()=>toastNode.classList.remove('visible'),3400);
@@ -25,11 +26,20 @@ function toast(message){
 function render(){
  document.documentElement.lang=state.lang==='zh'?'zh-Hans':'en';
  document.querySelector('.skip').textContent=t('Skip to content','跳到主要内容');
- document.title=(state.route==='overview'?'Agent Guardian':tx(state,state.route)+' · Agent Guardian')+' · V1.0.2';
+ document.title=(state.route==='overview'?'Agent Guardian':tx(state,state.route)+' · Agent Guardian')+' · '+AGENT_GUARDIAN_VERSION;
  app.innerHTML=shell(state,views[state.route](state));
  refreshExpiry();
 }
 function refreshExpiry(){
+ if(state.passport?.status==='ACTIVE'&&state.passport.record?.validUntil*1000<=Date.now()){
+   state.passport={...state.passport,status:'INACTIVE'};
+   render();
+   return;
+ }
+ if(state.precheck&&!(Date.parse(state.precheck.expiresAt)>Date.now())){
+   invalidatePrecheck('expired');
+ }
+
  for(const element of document.querySelectorAll('[data-expiry]')){
    const remaining=Number(element.dataset.expiry)-Date.now();
    let label;
@@ -47,8 +57,13 @@ function navigate(href,{pop=false}={}){
  if(target.origin!==location.origin)return;
  const next=target.pathname==='/'?'overview':target.pathname.replace(/^\/|\/$/g,'');
  if(!routes.has(next))return;
+ if(state.route==='precheck'&&next!=='precheck')invalidatePrecheck();
  if(!pop)history.pushState({},'',target.pathname+target.search+target.hash);
  state.route=next;state.menu=false;render();
+ if(state.ready&&next==='passport'){
+   const address=sharedAddress(target);
+   if(address)void readRecord('passport',address);
+ }
  const id=target.hash.slice(1);
  if(id&&/^[a-z0-9-]+$/i.test(id))document.getElementById(id)?.scrollIntoView({block:'start'});
  else scrollTo(0,0);
@@ -101,12 +116,17 @@ async function run(key,signature,loader,apply){
  catch(error){if(state.jobs[key]?.id===id)state.jobs[key]={error:message(error),retry};}
  finally{clearTimeout(timeout);if(controllers.get(key)===controller)controllers.delete(key);render();}
 }
-function fail(key,description){state.jobs[key]={error:description};render();}
+function fail(key,description){controllers.get(key)?.abort();state.jobs[key]={error:description};render();}
 function setAddress(value){
  if(state.address.toLowerCase()===value.toLowerCase()){state.address=value;return;}
+ invalidatePrecheck();
  state.address=value;state.report=null;state.passport=null;state.policy=null;
  state.passportDraft=null;state.policyDraft=null;state.hashStatus=null;state.importedReport=null;
  for(const key of ['scan','passport','policy','dashboardPassport']){controllers.get(key)?.abort();state.jobs[key]={};}
+}
+function sharedAddress(url){
+ const addresses=url.searchParams.getAll('address');
+ return addresses.length===1&&validWallet(addresses[0])?addresses[0]:null;
 }
 function trim(value){return typeof value==='string'?value.trim():'';}
 function validWallet(value){return addressOk(value);}
@@ -115,6 +135,7 @@ function cleanAddress(value,key){const clean=trim(value);if(!validWallet(clean))
 function runVerify(fields){
  const lookup=trim(fields.lookup), corroborate=trim(fields.corroborate);
  state.lookup=lookup;state.corroborate=corroborate;state.identity=null;
+ if(state.route==='activate')state.activationWallet=null;
  let path;
  if(NAME.test(lookup)){
    if(corroborate&&!validWallet(corroborate)){fail('verify',tx(state,'invalid'));return;}
@@ -125,6 +146,7 @@ function runVerify(fields){
  return run('verify',path,(signal)=>jsonFetch(path,{signal}),data=>{
    state.identity=data;
    if(data.address&&validWallet(data.address))setAddress(data.address);
+   if(state.route==='activate')state.activationWallet=data.hasAgentId===true?data.address:null;
  });
 }
 
@@ -140,7 +162,7 @@ function scan(value){
 
 function readRecord(type,value,job=type){
  const wallet=cleanAddress(value,job);if(!wallet)return;
- setAddress(wallet);
+ setAddress(wallet);state[type]=null;
  if(type==='policy'){state.policyForm=null;state.policyDraft=null;}
  if(type==='passport'){state.hashStatus=null;state.passportDraft=null;}
  const path='/v1/agent/'+type+'?address='+encodeURIComponent(wallet);
@@ -154,27 +176,39 @@ function readRecord(type,value,job=type){
  },row=>{state[type]=row;});
 }
 
-async function getRecorded(){
- if(!recorded)recorded=await jsonFetch('/media/demo-cases.json');
- return recorded;
+function invalidatePrecheck(message=null){
+ ++proposalRevision;
+ controllers.get('precheck')?.abort();
+ state.jobs.precheck={};state.precheck=null;state.demoCase=null;state.precheckNotice=message;
+ const panel=document.querySelector('.decision-panel');
+ if(panel&&message){
+   panel.className='panel decision-panel';panel.textContent=message==='expired'
+     ?t('Expired · check again','已过期，请重新检查')
+     :t('Transaction changed. Run a fresh check.','交易参数已变更，请重新检查。');
+ }
 }
-async function loadCase(key){
+
+async function checkProposal(input,revision){
+ if(revision!==proposalRevision)return;
+ return run('precheck',JSON.stringify(input),async signal=>{
+   const {transactionProposalHash,precheckResultHash}=await import('../src/security/precheck.js');
+   const result=validEnvironment(await jsonFetch('/v1/agent/precheck',{body:input,signal}));
+   if(result.proposalHash!==transactionProposalHash(input)||result.resultHash!==precheckResultHash(result)||
+      !['ALLOW','DENY','UNKNOWN'].includes(result.decision)||result.broadcast!==false||
+      !Number.isFinite(Date.parse(result.expiresAt)))throw new Error('PRECHECK_BINDING');
+   return result;
+ },result=>{if(revision===proposalRevision)state.precheck=result;});
+}
+
+function loadCase(key){
  if(!['finite','unlimited','unknown','daily'].includes(key))return;
- state.demoCase=key; state.precheck=null;state.recordedResult=false;
- controllers.get('precheck')?.abort();state.jobs.precheck={};
- try{
-   if(state.config.environment==='LOCAL_MOCK'){
-     const input=state.config.demo?.cases?.[key];
-     if(!input)throw new Error();
-     state.precheckMode='developer';state.precheckForm={input};
-     const path='/v1/agent/precheck';
-     return run('precheck',key,signal=>jsonFetch(path,{body:input,signal}).then(validEnvironment),data=>{state.precheck=data;});
-   }
-   const preset=(await getRecorded()).cases?.[key];
-   if(state.demoCase!==key)return;
-   if(!preset||preset.result.environment!=='LOCAL_MOCK'||preset.result.chainId!==31337)throw new Error();
-   state.precheckMode='developer';state.precheckForm={input:preset.input};state.precheck=preset.result;state.recordedResult=true;render();
- }catch(error){fail('precheck',message(error));}
+ invalidatePrecheck();
+ state.demoCase=key;
+ const input=state.config.demo?.cases?.[key];
+ if(state.config.environment!=='LOCAL_MOCK'){render();return;}
+ if(!input){fail('precheck',tx(state,'error'));return;}
+ state.precheckMode='developer';state.precheckForm={input};
+ return checkProposal(input,proposalRevision);
 }
 function precheckValues(form){
  const current=state.precheckForm??{};
@@ -192,17 +226,18 @@ function precheckValues(form){
  return obj;
 }
 async function runPrecheck(form){
- const fields=values(form);precheckValues(form);
- if(state.demoCase&&state.config.environment!=='LOCAL_MOCK'){await loadCase(state.demoCase);return;}
- state.precheck=null;state.recordedResult=false;
+ const fields=values(form), mode=state.precheckMode, revision=proposalRevision;
+ precheckValues(form);
+ state.precheck=null;state.precheckNotice=null;state.demoCase=null;
  try{
    const {makePrecheck}=await import('./tools.js');
-   const body=makePrecheck(fields,state.precheckMode,state.config);
-   await run('precheck',JSON.stringify(body),signal=>jsonFetch('/v1/agent/precheck',{body,signal}).then(validEnvironment),data=>{state.precheck=data;});
- }catch(error){fail('precheck',message(error));}
+   if(revision!==proposalRevision||state.route!=='precheck')return;
+   const body=makePrecheck(fields,mode,state.config);
+   await checkProposal(body,revision);
+ }catch(error){if(revision===proposalRevision)fail('precheck',message(error));}
 }
 function clearDemo(){
- controllers.get('precheck')?.abort();state.jobs.precheck={};state.demoCase=null;state.recordedResult=false;state.precheck=null;state.precheckForm={};state.precheckMode='simple';render();
+ invalidatePrecheck();state.precheckForm={};state.precheckMode='simple';render();
 }
 async function demoReport(){
  if(state.config.environment!=='LOCAL_MOCK')return;
@@ -259,28 +294,56 @@ async function clipboard(value){
 }
 function shareName(){
  const address=state.passport?.address?.toLowerCase();
+ if(state.passport?.identity?.agentName)return state.passport.identity.agentName;
  if(state.identity?.address?.toLowerCase()===address)return state.identity?.agentName;
  if(state.report?.walletAddress?.toLowerCase()===address)return state.report.agentIdentity?.agentName;
  return null;
 }
+function passportLink(record){
+ if(record?.environment!=='BSC_MAINNET'||record.chainId!==56||!record.sourceContract||
+    !addressOk(record.address)||!state.config.publicPassportOrigin)return null;
+ try{
+   const url=new URL('/passport',state.config.publicPassportOrigin);
+   if(url.protocol!=='https:')return null;
+   url.searchParams.set('address',record.address);
+   return url.href;
+ }catch{return null;}
+}
 async function shareImage(){
- const p=state.passport?.record;
+ const record=state.passport,p=record?.record;
  if(!p)return;
+ const link=passportLink(record);
+ const local=record.environment==='LOCAL_MOCK';
+ if(!local&&!link)return;
+ const name=shareName();
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=630;
  const ctx=canvas.getContext('2d');
  ctx.fillStyle='#0d1015';ctx.fillRect(0,0,1200,630);
  ctx.fillStyle='#191e27';ctx.roundRect(35,35,1130,560,34);ctx.fill();
  ctx.fillStyle='#f0b90b';ctx.fillRect(76,99,34,4);
  ctx.font='600 22px sans-serif';ctx.fillText('AGENT GUARDIAN',126,110);
- ctx.fillStyle='#ffffff';ctx.font='700 62px sans-serif';ctx.fillText(t('Security Passport','数字安全护照'),76,208,810);
- ctx.font='600 36px sans-serif';ctx.fillText(shareName()??t('Agent ID record','Agent ID 记录'),76,273,710);
- ctx.fillStyle='#4bd3a0';ctx.font='600 24px sans-serif';ctx.fillText(tx(state,state.passport.status)+' · '+tx(state,p.reportType),76,336,760);
- ctx.fillStyle='#a7b1bf';ctx.font='21px monospace';ctx.fillText(t('REPORT','报告')+'  '+p.reportHash.slice(0,14)+'…'+p.reportHash.slice(-8),76,414);
- ctx.font='21px sans-serif';ctx.fillText(t('Checked ','查询时间 ')+date(state,state.passport.checkedAt),76,459);
- ctx.fillText(state.passport.environment==='LOCAL_MOCK'?tx(state,'demo'):tx(state,'live'),76,506);
- ctx.fillText(location.origin,76,548,550);
+ ctx.fillStyle='#ffffff';ctx.font='700 56px sans-serif';
+ ctx.fillText(name??t('Security Passport','数字安全护照'),76,209,740);
+ ctx.font='600 30px sans-serif';ctx.fillText(t('Security Passport','数字安全护照')+' · '+tx(state,p.reportType),76,268,720);
+ ctx.fillStyle=record.status==='ACTIVE'&&p.validUntil>Date.now()/1000?'#4bd3a0':'#f0b90b';
+ ctx.font='600 23px sans-serif';
+ const status=record.status==='ACTIVE'&&p.validUntil<=Date.now()/1000?'INACTIVE':record.status;
+ ctx.fillText(tx(state,status)+' · '+t('Snapshot','查询快照'),76,334,720);
+ ctx.fillStyle='#a7b1bf';ctx.font='21px monospace';ctx.fillText(t('REPORT','报告')+'  '+p.reportHash.slice(0,14)+'…'+p.reportHash.slice(-8),76,401);
+ ctx.font='21px sans-serif';ctx.fillText(t('Issued ','签发时间 ')+date(state,p.updatedAt??p.createdAt),76,447);
+ ctx.fillText(local?tx(state,'demo'):tx(state,'live'),76,489);
+ ctx.fillText(link?new URL(link).origin:t('Local demonstration record','本地演示记录'),76,540,630);
  const img=new Image();img.src='/media/icon-512.png';await img.decode();
- ctx.drawImage(img,825,155,270,270);
+ if(link){
+   const {default:qrcode}=await import('qrcode-generator');
+   const qr=qrcode(0,'M');qr.addData(link);qr.make();
+   const cells=qr.getModuleCount(), scale=4, offsetX=855, offsetY=312;
+   ctx.drawImage(img,869,83,188,188);
+   ctx.fillStyle='#fff';ctx.fillRect(offsetX-16,offsetY-16,(cells+8)*scale,(cells+8)*scale);
+   ctx.fillStyle='#000';
+   for(let y=0;y<cells;y++)for(let x=0;x<cells;x++)if(qr.isDark(y,x))ctx.fillRect(offsetX+x*scale,offsetY+y*scale,scale,scale);
+   ctx.fillStyle='#a7b1bf';ctx.fillText(t('Scan for current status','扫码查询当前状态'),offsetX-16,538,230);
+ }else ctx.drawImage(img,827,162,270,270);
  canvas.toBlob(blob=>{if(blob)download(blob,'agent-guardian-passport.png','image/png');},'image/png');
 }
 
@@ -300,13 +363,20 @@ app.addEventListener('click',event=>{
  if(a==='clear-demo')clearDemo();
  if(a==='precheck-mode'){
    const form=target.closest('.panel')?.querySelector('[data-form="precheck"]');if(form)precheckValues(form);
+   if(state.precheckMode!==target.dataset.mode)invalidatePrecheck();
    state.precheckMode=target.dataset.mode;render();
+ }
+ if(a==='activation-rescan'&&state.activationWallet)void scan(state.activationWallet);
+ if(a==='activation-passport'&&state.activationWallet){
+   const address=state.activationWallet;
+   navigate('/passport?'+new URLSearchParams({address}));
  }
  if(a==='passport-draft')void passportDraft(target.dataset.type);
  if(a==='share-card')void shareImage().catch(()=>toast(tx(state,'error')));
  if(a==='share-text'){
    const p=state.passport?.record;
-   if(p)void clipboard(t('Agent Guardian passport','Agent Guardian 安全护照')+' · '+(shareName()??t('Agent ID record','Agent ID 记录'))+' · '+tx(state,state.passport.status)+' · '+p.reportHash.slice(0,14)+'… · '+(state.passport.environment==='LOCAL_MOCK'?tx(state,'demo'):tx(state,'live'))+' '+location.origin);
+   const link=passportLink(state.passport);
+   if(p&&link)void clipboard(t('Verify this Agent Guardian passport','核验这份 Agent Guardian 安全护照')+' · '+(shareName()??t('Agent ID record','Agent ID 记录'))+' · '+p.reportHash.slice(0,14)+'… '+link);
  }
 });
 app.addEventListener('submit',event=>{
@@ -328,7 +398,7 @@ app.addEventListener('submit',event=>{
 app.addEventListener('change',async event=>{
  const input=event.target;
  if(input.id==='transaction-method'){
-   precheckValues(input.form);state.precheck=null;render();
+   precheckValues(input.form);invalidatePrecheck();render();
  }
  if(input.id==='report-file'){
    const file=input.files?.[0];
@@ -341,12 +411,8 @@ app.addEventListener('input',event=>{
  const form=event.target.form;
  if(form?.dataset.form==='precheck'){
    precheckValues(form);
-   if(state.demoCase){state.demoCase=null;state.recordedResult=false;}
-   if(state.precheck||state.jobs.precheck?.pending){
-     controllers.get('precheck')?.abort();state.jobs.precheck={};state.precheck=null;
-     const panel=document.querySelector('.decision-panel');
-     if(panel){panel.className='panel decision-panel';panel.textContent=t('Transaction changed. Run a fresh check.','交易参数已变更，请重新检查。');}
-   }
+   invalidatePrecheck(state.precheck||state.jobs.precheck?.pending?'changed':state.precheckNotice);
+
  }
 });
 
@@ -354,9 +420,10 @@ render();
 try{
  const config=await jsonFetch('/v1/ui/config');
  if(!['BSC_MAINNET','LOCAL_MOCK'].includes(config.environment)||!(config.chainId===56&&config.environment==='BSC_MAINNET'||config.chainId===31337&&config.environment==='LOCAL_MOCK'))throw new Error();
- state.config=config;
+ state.config=config;state.ready=true;
  if(config.demo?.walletAddress&&state.route!=='verify')state.address=config.demo.walletAddress;
  if(state.route==='dashboard'&&state.address)void scan(state.address);
+ else if(state.route==='passport'&&sharedAddress(new URL(location.href)))void readRecord('passport',sharedAddress(new URL(location.href)));
  else if(['passport','policy'].includes(state.route)&&state.address)void readRecord(state.route,state.address);
  render();
 }catch{toast(t('Runtime information is unavailable. Retry a query when the server is ready.','运行环境信息不可用，待服务就绪后重试。'));}

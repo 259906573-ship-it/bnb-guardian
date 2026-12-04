@@ -57,7 +57,7 @@ export function rpcTransport(url, fetcher=fetch, maxCalls=45) {
   return { async request({method,params=[]}) {
     if(!READ_METHODS.has(method))throw new Error('RPC_METHOD_DENIED');
     if(++count>maxCalls)throw new Error('RPC_BUDGET_EXCEEDED');
-    const r=await fetcher(url,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({jsonrpc:'2.0',id:count,method,params})});
+    const r=await fetcher(u.href,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({jsonrpc:'2.0',id:count,method,params})});
     if(!r.ok)throw new Error('RPC_HTTP_FAILED');const data=await r.json();
     if(data.error||!Object.hasOwn(data,'result'))throw new Error('RPC_RESPONSE_FAILED');return data.result;
   }};

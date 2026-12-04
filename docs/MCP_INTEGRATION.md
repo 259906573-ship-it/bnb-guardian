@@ -1,4 +1,4 @@
-# Agent Guardian V1.0.1 MCP
+# Agent Guardian V1.0.3 MCP
 
 `POST /mcp` 接受 JSON-RPC 2.0。服务保留 `venus_position` 及既有 MCP 初始化版本，以兼容旧客户端。新工具标记为只读，每项在 `tools/list` 返回输入和输出 JSON Schema。无钱包会话、签名或交易广播工具。
 
@@ -41,3 +41,7 @@ npm run demo:security -- local > work/phase03-local-report.json
 ```
 
 该运行在本地部署 Registry 和测试币，登记限制无限授权的策略，并真实调用 MCP。返回 `structuredContent.decision=DENY`、`UNLIMITED_APPROVAL` 和 `requiresHumanApproval=true`。Agent 遇到 DENY 停止该提案，遇到 UNKNOWN 停止并补充证据。若返回 ALLOW 且要求人工审阅，Agent 仍须等待由用户确认。 [完整本地输出](examples/phase03-local.json) · [执行边界](TRANSACTION_PRECHECK.md)
+
+## 接入方执行约定
+
+接入方须把结果与原提案、网络、钱包、当前策略及检查快照绑定。遇到 DENY、UNKNOWN、证据过期、提案或策略变化、RPC 失败、哈希不匹配或仍待人工确认，立即停止自动执行。人工确认后重新核对当前提案及最新策略。详见 [预检查绑定](TRANSACTION_PRECHECK.md)。部署实例的 Quick Start 提供同源示例和可下载程序。

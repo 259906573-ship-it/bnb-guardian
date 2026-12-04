@@ -19,7 +19,7 @@ const archive={environment:'LOCAL_MOCK',capturedAt:new Date().toISOString(),case
  Object.entries(cases).map(([key,input])=>[key,{input,result:results[key]}])
 )};
 if(process.argv[2]==='--record'){
- await writeFile(new URL('../../web/public/media/demo-cases.json',import.meta.url),JSON.stringify(archive,null,2)+'\n');
+ await writeFile(new URL('../../docs/examples/phase04-local-prechecks.json',import.meta.url),JSON.stringify(archive,null,2)+'\n');
  await fixture.close();
 }else{
  const port=Number(process.env.DEMO_PORT??8815), base='http://127.0.0.1:'+port;
@@ -69,7 +69,7 @@ if(process.argv[2]==='--record'){
    json(res,result.status,result.data);
   }catch{json(res,503,{error:'REQUEST_UNAVAILABLE'});}
  });
- server.listen(port,'127.0.0.1',()=>console.log('Agent Guardian V1.0.2 LOCAL DEMO · Chain 31337 at '+base));
+ server.listen(port,'127.0.0.1',()=>console.log('Agent Guardian '+AGENT_GUARDIAN_VERSION+' LOCAL DEMO · Chain 31337 at '+base));
  process.on('SIGTERM',()=>server.close(()=>fixture.close()));
  process.on('SIGINT',()=>server.close(()=>fixture.close()));
 }
