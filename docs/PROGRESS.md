@@ -1,4 +1,17 @@
-# Agent Guardian V1.0.3 开发进度
+# Agent Guardian V1.0.4 开发进度
+
+2026 年 12 月 4 日，北京时间。Phase 06.5 结论 **CONDITIONAL GO**。实现提交 958eba8868e66579331eb9c0a3e09bd0e512ddb5。正式主网 Registry 为 NOT_DEPLOYED。 [发布验收](PHASE_06_5_REPORT.md) · [负责人操作](PHASE_06_5_OWNER_ACTIONS.md)
+
+| 范围 | 状态 | 验收 |
+| --- | --- | --- |
+| 安全与兼容 | DONE | Zod 4.6.6，全量与生产审计 0 项，完成独立 Solidity 编译及 Slither |
+| 回归与 Cloudflare | DONE | Node/合约 76/76，Chrome 13/13，Workerd HTTPS、D1、Cron 和 API 实测 |
+| 主网身份及候选 | DONE | 两个 RPC 固定块替代验证。Fork 失败单独记录。ABI、字节码、Standard JSON 与费用估算齐备 |
+| 统计 | DONE | GET /v1/agent/stats，当前未部署且计数为空 |
+| 正式发布授权 | TODO | GitHub、MIT 和品牌授权，独立 Cloudflare 资源、主网账户和预算 |
+| 主网与比赛验收 | TODO | 部署、BscScan、正式 HTTPS、真实钱包和扫码、真实用户统计 |
+
+## Phase 05–06 历史记录
 
 2026 年 12 月 4 日，北京时间。Phase 05–06 发布候选已进入本地验收，正式发布结论 **NO-GO**。实现提交 `05c95c03e28459f5888634003efe579182b4e74c`。详见 [系统联调及安全审查](PHASE_05_06_REPORT.md) 和 [发布候选](MAINNET_RELEASE_CANDIDATE.md)。
 
