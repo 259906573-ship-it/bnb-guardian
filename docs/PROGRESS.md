@@ -1,4 +1,18 @@
-# Agent Guardian V1.0.2 开发进度
+# Agent Guardian V1.0.3 开发进度
+
+2026 年 12 月 4 日，北京时间。Phase 05–06 发布候选已进入本地验收，正式发布结论 **NO-GO**。实现提交 `05c95c03e28459f5888634003efe579182b4e74c`。详见 [系统联调及安全审查](PHASE_05_06_REPORT.md) 和 [发布候选](MAINNET_RELEASE_CANDIDATE.md)。
+
+| 范围 | 状态 | 验收 |
+| --- | --- | --- |
+| Phase 04 回归与补充 | DONE | 基线 68/68，报告和截图保留 |
+| Phase 05 前端与接入 | DONE | 新手引导、扫描摘要、Policy、Precheck 绑定、Quick Start、双语和移动端 |
+| Passport 公开核验 | IN PROGRESS | 本地分享卡及 HTTPS 测试桩二维码已验，真实 Registry 与正式域名待配 |
+| 内部安全与环境 | DONE | Slither、权限和生命周期检查、Node/合约 74/74 和 Chrome 13/13 |
+| 发布候选和统计 | IN PROGRESS | ABI、Standard JSON、字节码、费用、统计工具已生成。公网预览和主网钱包待验 |
+| 依赖、归档 Fork、GitHub 与 Cloudflare | BLOCKED | 高危开发依赖、归档历史数据及远端认证待处理，旧正式服务保持运行 |
+| Phase 07 正式部署 | TODO | 处理阻碍后提交部署审批 |
+
+## Phase 04 历史记录
 
 2026 年 12 月 4 日，北京时间。分支 `agent-guardian-v1`，Phase 04 实现 Commit `5d61900bdabb667a03167b0c8da98999e4959073`。验收见 [Phase 04 报告](PHASE_04_REPORT.md)。
 
