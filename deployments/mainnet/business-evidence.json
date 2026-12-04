@@ -1,0 +1,51 @@
+{
+  "chainId": 56,
+  "registry": "0xDCe03257Eb55071257a64a5ba255563dE8d566f9",
+  "agent": {
+    "name": "builder.ai",
+    "address": "0x2b63c6c14a0D23B190401aDEBBbA10a8d1459BC2"
+  },
+  "passport": {
+    "txHash": "0x8d349db48c93787fd09027e2f2b8e4c7907593b3733c2257d0d58a6ce4e0a96e",
+    "block": 137337757,
+    "gasUsed": "168070",
+    "feeBNB": "0.00003405518358193",
+    "reportHash": "0xc4f704046426c7eb355917928a41af2ffbe107291a0264cb79198d97bccbc892",
+    "type": "SELF_REPORTED",
+    "registeredAt": "2026-12-04T07:13:54.000Z",
+    "validUntil": "2026-12-05T07:13:36.000Z"
+  },
+  "policy": {
+    "txHash": "0x4b7a3e4e4fbbe79ee0ce97b473c29640e534e049f5140940321543068374ebaf",
+    "block": 137342531,
+    "gasUsed": "108758",
+    "feeBNB": "0.00001092354584958",
+    "version": 1,
+    "hash": "0x8e8d82c42211d0efaffe8be61f62014a58b74d3d054f3a9ab78114361545407c",
+    "registeredAt": "2026-12-04T07:54:06.000Z"
+  },
+  "precheck": {
+    "checkedAt": "2026-12-04T07:56:27.803Z",
+    "input": {
+      "walletAddress": "0x2b63c6c14a0D23B190401aDEBBbA10a8d1459BC2",
+      "chainId": 56,
+      "to": "0xC8b0824e7406e45D69230cadf8A2bB8A2005b973",
+      "valueWei": "1",
+      "data": "0x",
+      "policyVersion": 1,
+      "policyHash": "0x8e8d82c42211d0efaffe8be61f62014a58b74d3d054f3a9ab78114361545407c"
+    },
+    "proposalHash": "0xe8b0a1cb7146229e40112cc259eb438f8086c8ed84cd1201553e7276f45cc64b",
+    "reason": "SINGLE_NATIVE_LIMIT",
+    "http": {
+      "decision": "DENY",
+      "block": 137342836,
+      "broadcast": false
+    },
+    "mcp": {
+      "decision": "DENY",
+      "block": 137342843,
+      "broadcast": false
+    }
+  }
+}

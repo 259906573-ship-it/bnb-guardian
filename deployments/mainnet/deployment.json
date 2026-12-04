@@ -1,0 +1,18 @@
+{
+  "chainId": 56,
+  "project": "Agent Guardian",
+  "registry": "0xDCe03257Eb55071257a64a5ba255563dE8d566f9",
+  "registryRelease": "V1.0.4",
+  "registryBuildCommit": "e0e664ac827940577514b053c3a28d21c193556f",
+  "officialAgentId": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+  "initialOwner": "0xC8b0824e7406e45D69230cadf8A2bB8A2005b973",
+  "deployer": "0xC8b0824e7406e45D69230cadf8A2bB8A2005b973",
+  "initialIssuers": [],
+  "deploymentTx": "0xd8991e956bdd8ca60503905f58cb1a20d2ab2f2088d78ac9649c88edc949cb7f",
+  "deploymentBlock": 137328430,
+  "deploymentBlockHash": "0x301e33c9705b09ecadbbd191a1010e7c8432ad5e03cf9add57824c748bcc3666",
+  "deploymentGasUsed": "2240218",
+  "deploymentFeeBNB": "0.000114985837817024",
+  "runtimeKeccak256": "0x30395b85be4c3eff738532968e0e4b7589e79f5df14a930ded27ce5ef3dec5d5",
+  "bscscanVerifiedSource": "https://bscscan.com/address/0xDCe03257Eb55071257a64a5ba255563dE8d566f9#code"
+}

@@ -1,8 +1,24 @@
-# Agent Guardian V1.0.4
+# Agent Guardian V1.0.5
 
-[Phase 06.5 发布验收](docs/PHASE_06_5_REPORT.md) · [发布和回滚](docs/MAINNET_RELEASE_CANDIDATE.md) · [安全边界](docs/PHASE_06_5_SECURITY.md)
+**Every AI Agent Needs a Guardian.**
 
-Phase 04 提供完整的中英文交互前端，复用 Chain 56 风险服务、链上 Passport/Policy 查询与 MCP，并保留 Chain 97 服务。
+Agent Guardian 是面向 Agent 经济的安全层。它核验 BSC Agent ID、提供免费范围内钱包扫描、读取链上 Passport 与 Policy，并通过 HTTP 和 MCP 审查未签名的交易提案。登记可选，由用户在官方钱包确认并支付网络 Gas。
+
+[正式网站](https://agent-guardian-rc.pages.dev/) · [开始使用](https://agent-guardian-rc.pages.dev/activate) · [双语 Quick Start](https://agent-guardian-rc.pages.dev/quick-start#user-guide) · [公开统计](https://agent-guardian-rc.pages.dev/stats)
+
+## BSC 主网交付
+
+| 项目 | 证据 |
+| --- | --- |
+| AgentGuardianRegistry · Chain 56 | [`0xDCe03257Eb55071257a64a5ba255563dE8d566f9`](https://bscscan.com/address/0xDCe03257Eb55071257a64a5ba255563dE8d566f9#code) |
+| 部署 | [部署回执](https://bscscan.com/tx/0xd8991e956bdd8ca60503905f58cb1a20d2ab2f2088d78ac9649c88edc949cb7f)，`0.000114985837817024 BNB` |
+| 真实业务 | [Passport 回执](https://bscscan.com/tx/0x8d349db48c93787fd09027e2f2b8e4c7907593b3733c2257d0d58a6ce4e0a96e) · [Policy 回执](https://bscscan.com/tx/0x4b7a3e4e4fbbe79ee0ce97b473c29640e534e049f5140940321543068374ebaf) |
+| 源码与复编 | [Solidity](contracts/AgentGuardianRegistry.sol) · [ABI](deployments/AgentGuardianRegistry.abi.json) · [冻结编译输入](deployments/mainnet/registry-standard-input.json) · [部署记录](deployments/mainnet/deployment.json) |
+| 实际策略拒绝 | HTTP 与 MCP 均按同一真实链上策略返回 `DENY` 与 `broadcast:false`。[主网证据](docs/HACKATHON_EVIDENCE.md) |
+
+[中文教程](docs/USER_GUIDE_CN.md) · [English user guide](docs/USER_GUIDE_EN.md) · [Developer Quick Start](docs/DEVELOPER_QUICKSTART.md) · [开发进度](docs/PROGRESS.md)
+
+## 本地开发
 
 ```sh
 npm ci --ignore-scripts
@@ -15,11 +31,11 @@ npm run start:web
 - [HTTP API](docs/API_REFERENCE.md) · [评分与报告哈希](docs/SECURITY_SCORING.md) · [交易预检查](docs/TRANSACTION_PRECHECK.md) · [MCP](docs/MCP_INTEGRATION.md)
 - [架构](docs/ARCHITECTURE.md) · [官方钱包交互](docs/AGENT_ID_INTEGRATION.md) · [ABI 和部署准备](deployments/README.md)
 
-以下保留 V0.0.3 的 Chain 97 服务说明，线上状态以运行时证据为准。
+以下保留 V0.0.3 的独立 Chain 97 服务说明。
 
 # BNB Guardian V0.0.3
 
-独立的 Venus Core BSC Testnet（Chain 97）风险监控与用户确认偿债 Agent。**V0.0.3 是本地开发/验收版本；正式云端仍运行 V0.0.2。**
+独立的 Venus Core BSC Testnet（Chain 97）风险监控与用户确认偿债 Agent。正式云端健康接口报告 V0.0.3。
 
 正式服务：[BNB Guardian](https://bnb-guardian.pages.dev) · [健康检查](https://bnb-guardian.pages.dev/healthz)。目前尚无 ERC-8004 身份、真实上架或链上功能交易，**qualified=false**。
 

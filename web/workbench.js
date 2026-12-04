@@ -1,4 +1,4 @@
-import { esc,pair,tx,badge,k,title,field,btn,nav,copyBtn,explorer,date,amount,shortAddress,SAMPLE,ERC20,ROUTER } from './base.js';
+import { esc,pair,tx,badge,k,title,field,btn,nav,copyBtn,explorer,date,amount,shortAddress,verifiedPassportName,SAMPLE,ERC20,ROUTER } from './base.js';
 import { addressForm,requestState } from './views.js';
 
 const advanced=(s,html)=>`<details class="advanced"><summary>${pair(s,'Advanced Details','高级详情')}</summary>${html}</details>`;
@@ -11,7 +11,7 @@ export function passportView(s){
  const r=s.passport, p=r?.record;
  const local=r?.environment==='LOCAL_MOCK';
  const shareReady=Boolean(p&&(local||s.config.publicPassportOrigin));
- const name=r?.identity?.agentName??(s.report?.walletAddress?.toLowerCase()===r?.address?.toLowerCase()?s.report?.agentIdentity?.agentName:null);
+ const name=verifiedPassportName(s);
  return `<div class="frame product">${title(pair(s,'Verifiable security record','可核验安全记录'),pair(s,'Agent Passport','Agent 安全护照'),pair(s,'Read on-chain records and prove that a report matches its published hash.','读取链上记录，验证报告是否匹配已登记的哈希。'))}
  <section class="panel">${addressForm(s,'passport',pair(s,'Read passport','读取护照'))}${requestState(s,'passport')}
  ${s.config.environment==='LOCAL_MOCK'?btn('demo-report',pair(s,'Load demo registered report','加载已登记的演示报告'),'tiny'):''}</section>
@@ -32,8 +32,10 @@ export function passportView(s){
   </dl><div class="report-glyph"><span>${tx(s,'report')}</span><code class="mono wrap">${esc(p?.reportHash??'—')}</code></div>
   <p class="muted">${pair(s,'Self-reported means submitted by the wallet. Attested identifies a designated attester. Neither provides an official Binance certification or a safety guarantee.','自报由钱包地址自行提交。签发表明指定签发方确认。两者均不属于 Binance 官方认证，也不保证安全。')}</p>
   <div class="actions">${r?.sourceContract?explorer(s,r.sourceContract,r.environment):''}
-  ${shareReady?btn('share-card',pair(s,'Download share card','下载分享卡片'),'primary'):''}
-  ${shareReady&&!local?btn('share-text',pair(s,'Copy X share text','复制 X 分享文案')):''}</div>
+  ${shareReady&&(local||name)?btn('share-card',pair(s,'Download share card','下载分享卡片'),'primary'):''}
+  ${shareReady&&!local?btn('share-text',pair(s,'Copy X share text','复制 X 分享文案'),'tiny',`data-share-lang="${s.lang}"`):''}
+  ${shareReady&&!local?btn('share-text',pair(s,'Copy Chinese X text','复制英文 X 文案'),'tiny',`data-share-lang="${s.lang==='zh'?'en':'zh'}"`):''}</div>
+  ${shareReady&&!local&&!name?`<p class="muted">${pair(s,'A verified .ai name is needed for the image. Retry the address lookup or copy the public verification link from the share text.','分享图片需要已核验的 .ai 名称。可以重新查询地址，或从分享文案复制公开核验链接。')}</p>`:''}
   ${p&&!shareReady?`<p class="muted">${pair(s,'Public sharing becomes available with the verified HTTPS site.','配置可公开验证的 HTTPS 网站后即可分享。')}</p>`:''}
  </section>
  <section class="panel"><header class="panel-head"><h2>${pair(s,'Validate a report','核验扫描报告')}</h2></header>
@@ -226,8 +228,11 @@ export function quickStartView(s){
   [pair(s,'Check proposed transaction','检查拟议交易'),command,pair(s,'Download and run the example program. It constructs an unsigned proposal and checks it.','下载并运行示例程序。程序构造未签名提案并检查。')]
  ];
  return `<div class="frame product">${title('',tx(s,'quick-start'),pair(s,'Your first read-only Guardian integration.','完成第一次 Guardian 只读接入。'))}
+ <section class="panel" id="user-guide"><h2>${pair(s,'Start with your wallet address','从钱包地址开始')}</h2>
+ <p>${pair(s,'Verify your Agent ID and scan for free on any device. To register a Passport or Policy, use the Binance App with the official Agentic Wallet CLI on a computer. Review the call and its network fee before you confirm.','在任意设备免费验证 Agent ID 和扫描。登记 Passport 或 Policy 需要使用 Binance App 和电脑端官方 Agentic Wallet CLI。确认前请核对交易和网络费用。')}</p>
+ <div class="actions">${nav(s,'/activate',tx(s,'activate'),'primary')}<a class="button tiny" href="/guide/USER_GUIDE_EN.md">English guide</a><a class="button tiny" href="/guide/USER_GUIDE_CN.md">中文教程</a>${nav(s,'/stats',tx(s,'stats'))}</div></section>
  ${s.config.environment==='LOCAL_MOCK'?`<p class="notice">${pair(s,'The identity endpoint queries BSC mainnet. The policy and proposal examples use the local fixture.','身份接口查询 BSC 主网。策略和交易提案示例使用本地演示。')}</p>`:''}
  ${steps.map(([heading,snippet,description],i)=>`<section class="panel"><header class="panel-head"><h2>${i+1}. ${heading}</h2>${copyBtn(s,snippet)}</header><p>${description}</p><pre>${esc(snippet)}</pre></section>`).join('')}
  <section class="panel"><p>${pair(s,'Stop for DENY, UNKNOWN, expired or mismatched results, or pending human approval. Your integration enforces this choice in its own workflow.','遇到 DENY、UNKNOWN、结果过期或不匹配、仍待人工确认时请停止。由接入方在自己的流程中执行这一决策。')}</p>
- <div class="actions"><a class="button primary" href="/guide/agent-integration.mjs" download>${pair(s,'Download integration example','下载接入示例')}</a>${nav(s,'/developers',tx(s,'developers'))}</div></section></div>`;
+ <div class="actions"><a class="button primary" href="/guide/agent-integration.mjs" download>${pair(s,'Download integration example','下载接入示例')}</a><a class="button tiny" href="/guide/DEVELOPER_QUICKSTART.md">${pair(s,'Mainnet MCP demo guide','主网 MCP 演示指南')}</a>${nav(s,'/developers',tx(s,'developers'))}</div></section></div>`;
 }

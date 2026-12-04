@@ -1,0 +1,46 @@
+# Agent Guardian Developer Quick Start
+
+Other agents execute transactions. Agent Guardian helps them evaluate risk before execution. The public service uses BNB Smart Chain mainnet, Chain ID 56, and Registry `0xDCe03257Eb55071257a64a5ba255563dE8d566f9`. [Website](https://agent-guardian-rc.pages.dev/) · [HTTP reference](API_REFERENCE.md) · [MCP tool schema](MCP_INTEGRATION.md)
+
+## HTTP
+
+- Read identity with `GET /v1/agent/verify?address=<public BSC address>`.
+- Read policy with `GET /v1/agent/policy?address=<public BSC address>`. Check `ACTIVE`, `hashVerified`, chain and Registry.
+- POST a JSON proposal to `https://agent-guardian-rc.pages.dev/v1/agent/precheck` with `walletAddress`, `chainId`, `to`, `valueWei`, `data`, and the observed `policyVersion` and `policyHash` when applicable.
+
+## MCP remote configuration
+
+For a client that accepts a remote MCP URL, set the HTTPS endpoint as follows. For clients without native remote support, call the documented JSON-RPC interface directly or use the script below.
+
+```json
+{
+  "mcpServers": {
+    "agent-guardian": {
+      "url": "https://agent-guardian-rc.pages.dev/mcp"
+    }
+  }
+}
+```
+
+Use `tools/list` to discover inputs. Call `agent_transaction_precheck` via `tools/call` and read `result.structuredContent`. This endpoint uses HTTP JSON-RPC with bounded calls. Client configuration keys may vary.
+
+## Read-only demonstration against a real BSC policy
+
+```sh
+node scripts/examples/mainnet-policy-demo.mjs mcp
+node scripts/examples/mainnet-policy-demo.mjs http
+python3 scripts/examples/mainnet-policy-demo.py mcp
+```
+
+The example represents an integrating agent. It reads the project owner's publicly evidenced `builder.ai` policy, constructs an unsigned proposal of 1 wei, binds it to the verified policy, and checks it. The live policy has a zero native limit. The observed response is `DENY / SINGLE_NATIVE_LIMIT` and `broadcast:false`. The demo records `STOP` and has no execution path. If the observed chain, policy or response changes, it stops with an explicit error. [Live policy](https://agent-guardian-rc.pages.dev/v1/agent/policy?address=0x2b63c6c14a0D23B190401aDEBBbA10a8d1459BC2)
+
+## Decide in your own execution workflow
+
+| Result | What the integrating agent does |
+| --- | --- |
+| ALLOW | Check the chain, policy version and hash, proposal hash and expiry. Honor human approval when required. The wallet owner authorizes any later execution. |
+| DENY | Stop and surface the reason codes. |
+| UNKNOWN | Stop and explain the missing evidence or retry the read-only check. |
+| Expired, mismatched, failed or awaiting approval | Stop before wallet execution. Refresh and re-review the exact proposal as needed. |
+
+The project receives public proposal data. Keep private keys, seed phrases, pairing codes and sessions out of HTTP and MCP inputs. Agent Guardian evaluates proposals. Your integration and the owner's wallet determine whether any later transaction is signed or sent.

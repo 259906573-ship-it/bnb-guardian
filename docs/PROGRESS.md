@@ -1,16 +1,26 @@
-# Agent Guardian V1.0.4 开发进度
+# Agent Guardian V1.0.5 开发进度
 
-2026 年 12 月 4 日，北京时间。Phase 07 已部署公网只读站点，Chain 56 Registry 尚未部署。 [阶段交付](PHASE_07_REPORT.md) · [公网网站](https://agent-guardian-rc.pages.dev/)
+## Phase 08–09
+
+V1.0.5 增加双语新手登记指引、公开链上统计和中英文护照分享文案。Chain 56 合约保持 V1.0.4 冻结产物。新增第三方 Agent 的 HTTP / MCP 只读示例，并公开真实部署和业务回执。 [新手教程](USER_GUIDE_CN.md) · [开发者接入](DEVELOPER_QUICKSTART.md) · [黑客松主网证据](HACKATHON_EVIDENCE.md)
+
+正式公告要求应用创新奖项目上线且在提交期获得至少 30 个合格独立地址的真实交互。公网站点展示自有索引快照，主办方负责最终统计。 [项目看板](https://agent-guardian-rc.pages.dev/stats) · [活动公告](https://www.binance.com/en-AE/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
+
+## Phase 07.2 历史验收
+
+2026 年 12 月 4 日，北京时间。Phase 07.2 主网核心流程已验收，Agent Guardian V1.0.4 状态为 **LIVE**。Registry 已完成 BscScan 源码验证，正式站点已接入。 [部署回执](https://bscscan.com/tx/0xd8991e956bdd8ca60503905f58cb1a20d2ab2f2088d78ac9649c88edc949cb7f) · [公网网站](https://agent-guardian-rc.pages.dev/)
 
 | 范围 | 状态 | 验收 |
 | --- | --- | --- |
 | 许可与安全 | DONE | MIT 及品牌权利告知已落地，秘密扫描和完整依赖审计通过 |
 | Cloudflare 站点 | DONE | 独立 Pages、D1、Cron Worker 与健康通过。HTTPS、真实身份及扫描、HTTP/MCP 错误网络拒绝已验 |
-| GitHub 同步 | BLOCKED | 已校验官方 CLI，负责人浏览器登录待完成 |
-| Registry 运行时 | DONE（本地） | 冻结复编一致，新增运行时代码拒绝回归 |
-| 正式主网部署 | BLOCKED | 0.001 BNB 上限已批，负责人待确认两项公开地址及交易稿 |
-| 主网钱包与统计 | TODO | BscScan、真实 Passport/Policy、正式二维码及有效计数待主网写入 |
-| 回归 | DONE | Node/合约 77 项、Chrome 13 项 |
+| GitHub 同步 | DONE | 开发分支远端提交 `e0e664ac827940577514b053c3a28d21c193556f`，原始 `main` 已核对 |
+| Registry 运行时 | DONE | 冻结复编一致，已核验主网实际运行时代码哈希 |
+| 主网 Registry 部署 | DONE | `0xDCe03257Eb55071257a64a5ba255563dE8d566f9`，实际费用 `0.000114985837817024 BNB` |
+| BscScan 及站点接入 | DONE | BscScan 匹配字节码及 ABI，公网读取正式 Registry 和 HTTPS 护照域名，旧版健康正常 |
+| 主网钱包与统计 | DONE | `builder.ai` 的 Passport 和 Policy 均已验收，HTTPS 二维码实测通过。统计为 1 名用户、2 笔业务交易 |
+| 公网交易预检查 | DONE | HTTP 与 MCP 按实际链上 Policy 拒绝了超出单笔限额的 1 wei 提案，两端均返回 `DENY`、`SINGLE_NATIVE_LIMIT`、`broadcast:false` |
+| 回归 | DONE | 最终 Node/合约 77/77，Chrome 13/13，OKX 本地部署控制台 15/15 |
 
 ## Phase 06.5 历史记录
 

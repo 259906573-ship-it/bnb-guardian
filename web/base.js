@@ -1,12 +1,22 @@
 import { copy } from './locale.js';
 
-export const GITHUB='https://github.com/259906573-ship-it/bnb-guardian';
+export const GITHUB='https://github.com/259906573-ship-it/bnb-guardian/tree/agent-guardian-v1';
 export const BSC='https://bscscan.com';
 export const ZERO='0x0000000000000000000000000000000000000000';
 export const SAMPLE='0x000000000000000000000000000000000000dEaD';
 export const ADDRESS=/^0x[0-9a-fA-F]{40}$/;
 export const HASH=/^0x[0-9a-fA-F]{64}$/;
 export const NAME=/^[a-z0-9]{1,63}\.ai$/i;
+export function verifiedPassportName(state){
+  const address=state.passport?.address?.toLowerCase();
+  if(!address)return null;
+  const records=[state.passport.identity,state.identity];
+  const verified=records.find(row=>row?.address?.toLowerCase()===address&&row.verificationStatus==='verified_holder'&&NAME.test(row.agentName??''));
+  if(verified)return verified.agentName;
+  const report=state.report;
+  if(report?.walletAddress?.toLowerCase()===address&&report.agentIdentity?.hasAgentId===true&&NAME.test(report.agentIdentity.agentName??''))return report.agentIdentity.agentName;
+  return null;
+}
 export const ERC20='0x55d398326f99059fF775485246999027B3197955';
 export const ROUTER='0x10ED43C718714eb63d5aA57B78B54704E256024E';
 

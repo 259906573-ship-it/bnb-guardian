@@ -12,7 +12,7 @@ const FEATURES=[
 ];
 const featureLabel={verify:['Agent Verify','Agent 身份验证'],scan:['Agent Scan','Agent 安全扫描'],passport:['Agent Passport','Agent 安全护照'],
  policy:['Agent Policy','Agent 安全策略'],precheck:['Transaction Precheck','交易预检查'],developers:['Guardian MCP','Guardian MCP']};
-const pathMap={overview:'/',verify:'/verify',dashboard:'/dashboard',scan:'/scan',passport:'/passport',policy:'/policy',precheck:'/precheck',developers:'/developers',activate:'/activate','quick-start':'/quick-start'};
+const pathMap={overview:'/',verify:'/verify',dashboard:'/dashboard',scan:'/scan',passport:'/passport',policy:'/policy',precheck:'/precheck',developers:'/developers',activate:'/activate','quick-start':'/quick-start',stats:'/stats'};
 const pageNav=(state,key)=>`<a href="${pathMap[key]}" data-nav ${state.route===key?'aria-current="page"':''}>${esc(tx(state,key))}</a>`;
 export const addressForm=(s,action,button,address=s.address)=>`<form class="address-form" data-form="${action}">${field(tx(s,'address'),'address',address,{placeholder:'0x…',required:true})}<button class="button primary" type="submit">${esc(button)}</button></form>`;
 
@@ -35,7 +35,7 @@ export function shell(s,body){
    </header>
    <main id="main" tabindex="-1">${body}</main>
    <footer class="footer"><div class="frame"><div class="footer-main"><a class="brand" href="/" data-nav><img src="/media/icon-192.png" alt="" width="30" height="30">Agent Guardian</a>
-   <div class="footer-links">${ext(GITHUB,'GitHub')}<a href="/developers" data-nav>${pair(s,'API Documentation','API 文档')}</a>
+   <div class="footer-links">${ext(GITHUB,'GitHub')}<a href="/quick-start#user-guide" data-nav>${pair(s,'User guide','使用教程')}</a><a href="/stats" data-nav>${esc(tx(s,'stats'))}</a><a href="/developers" data-nav>${pair(s,'API Documentation','API 文档')}</a>
    ${s.config.registryAddress&&s.config.environment!=='LOCAL_MOCK'?explorer(s,s.config.registryAddress,s.config.environment):`<span>${pair(s,'Smart Contract','智能合约')} · ${esc(s.config.environment==='LOCAL_MOCK'?pair(s,'Local Registry','本地 Registry'):tx(s,'notDeployed'))}</span>`}
    ${ext('https://docs.bnbchain.org/','BNB Chain')}<a href="#disclaimer">${pair(s,'Security Disclaimer','安全声明')}</a><span class="mono">${AGENT_GUARDIAN_VERSION}</span></div></div>
    <p id="disclaimer">${esc(tx(s,'disclaimer'))}</p></div></footer>`;
@@ -52,6 +52,7 @@ function landing(s){
     <p class="hero-kicker">${pair(s,'Trust your Agent. Verify its actions.','信任你的 Agent，验证它的每一次行动。')}</p>
     <p class="hero-sub">${pair(s,'Verify Agent identities, detect wallet risks, register security policies and check transactions before execution.','验证 Agent 身份、检测钱包风险、登记安全策略，并在交易执行前完成检查。')}</p>
     <div class="actions">${nav(s,'/activate',pair(s,'Get Started','开始使用'),'primary')}${nav(s,'/scan',tx(s,'start'))}${nav(s,'/developers',tx(s,'explore'))}</div>
+    <p class="muted">${pair(s,'Verify and scan for free. On-chain registration is optional and uses BNB for network gas.','验证和扫描免费。链上登记可选，需要支付 BNB 网络 Gas。')}</p>
     <div class="hero-meta"><span class="status-dot"></span>${esc(s.config.environment==='LOCAL_MOCK'?tx(s,'demo'):tx(s,'live'))}<span class="vertical"></span><a href="/dashboard" data-nav>${pair(s,'Open dashboard','打开安全控制台')}</a></div>
   </div><div class="hero-art">
     <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="orbit-cross">+</div>
@@ -229,8 +230,24 @@ function activationView(s){
  ${wrap(2,report?`<code class="wrap">${esc(report.reportHash)}</code>
  <div class="actions">${nav(s,'/scan#findings',pair(s,'View full report','查看完整报告'))}${btn('download-report',pair(s,'Download JSON','下载 JSON'))}
  ${s.config.registryAddress?btn('activation-passport',pair(s,'Register Passport','登记护照'),'primary'):badge(s,'NOT_DEPLOYED')}</div>
- <p class="muted">${pair(s,'You can keep the report without registering a passport. When the Registry is available, review a zero-BNB contract call in the official wallet and confirm personally.','无需登记护照即可保存报告。登记合约可用时，请在官方钱包中审阅原生金额为 0 BNB 的合约调用，并由本人确认。')}</p>`:pair(s,'Complete the scan to generate your report hash.','完成扫描即可生成报告哈希。'))}
+ <p class="muted">${pair(s,'Keep the report for free. To register, use Binance App and the official Agentic Wallet CLI on a computer. You approve the call yourself and pay network gas only.','可免费保存报告。若要登记，请在手机使用 Binance App，并在电脑使用官方 Agentic Wallet CLI。交易由本人确认，仅支付网络 Gas。')} <a href="/quick-start#user-guide" data-nav>${pair(s,'Registration guide','登记教程')}</a></p>`:pair(s,'Complete the scan to generate your report hash.','完成扫描即可生成报告哈希。'))}
  </div>`;
 }
 
-export const views={overview:landing,verify:verifyView,dashboard:dashboardView,scan:scanView,passport:passportView,policy:policyView,precheck:precheckView,developers:developerView,activate:activationView,'quick-start':quickStartView};
+function statsView(s){
+ const row=s.stats;
+ const fields=[['uniqueVerifiedAgentIdAddresses','Candidate Agent ID addresses','候选有效 Agent ID 地址'],['uniquePassportAddresses','Passport registrants','Passport 登记地址'],
+  ['uniquePolicyAddresses','Policy registrants','Policy 登记地址'],['successfulBusinessTransactions','Successful business transactions','成功业务交易'],
+  ['unknownAgentIdAddresses','Historical identity checks unresolved','历史身份未核实地址']];
+ const count=key=>Number.isSafeInteger(row?.[key])&&row[key]>=0?new Intl.NumberFormat(s.lang).format(row[key]):'—';
+ return `<div class="frame product">${title('',tx(s,'stats'),pair(s,'Confirmed mainnet activity from the Agent Guardian Registry.','Agent Guardian Registry 已确认的主网交互。'))}
+ <section class="panel">${requestState(s,'stats')}
+ <dl class="kv-grid">${fields.map(([key,en,zh])=>k(pair(s,en,zh),esc(count(key)))).join('')}
+ ${k(pair(s,'Last indexed block','最新索引区块'),esc(count('lastIndexedBlock')))}${k(pair(s,'Updated at','更新时间'),esc(date(s,row?.updatedAt)))}
+ ${k(pair(s,'Window','统计窗口'),esc(date(s,row?.windowStart)+' → '+date(s,row?.windowEnd)))}${k(tx(s,'status'),esc(row?.status??'—'))}
+ ${k(pair(s,'Registry','登记合约'),explorer(s,row?.registryAddress,'BSC_MAINNET'))}</dl>
+ <p class="muted">${pair(s,'Project snapshot of successful, directly recorded on-chain business events. Candidate addresses are deduplicated. The organizers determine official eligibility.','这是项目对已成功上链的业务事件和回执做的快照，候选地址按钱包去重。正式资格由主办方判定。')}</p>
+ <div class="actions">${btn('refresh-stats',pair(s,'Refresh','刷新'),'tiny')}<a class="button tiny" href="/v1/agent/stats">${pair(s,'View JSON','查看 JSON')}</a></div></section></div>`;
+}
+
+export const views={overview:landing,verify:verifyView,dashboard:dashboardView,scan:scanView,passport:passportView,policy:policyView,precheck:precheckView,developers:developerView,activate:activationView,'quick-start':quickStartView,stats:statsView};

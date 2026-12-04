@@ -345,6 +345,8 @@ test('public Passport address refreshes current validity and produces a QR share
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:live});
  await scope(page).getByRole('button',{name:'Copy X share text'}).click();
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain(origin+'/passport?address='+row.address);
+ await scope(page).getByRole('button',{name:'Copy Chinese X text'}).click();
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('核验这份 Agent Guardian 安全护照');
  uiStatus='INACTIVE';
  await page.reload();
  await expect(scope(page).getByText('INACTIVE',{exact:true})).toBeVisible();
@@ -360,4 +362,26 @@ test('Quick Start uses the active origin and serves a standalone unsigned exampl
  expect(script.ok()).toBeTruthy();
  expect(await script.text()).toContain('unsigned approval proposal');
  await capture(page,'11-quick-start');
+});
+
+test('the public stats view distinguishes missing data and project counts',async({page})=>{
+ const registry='0xDCe03257Eb55071257a64a5ba255563dE8d566f9';
+ await page.route('**/v1/ui/config',route=>route.fulfill({json:{
+  environment:'BSC_MAINNET',chainId:56,registryAddress:registry,tokens:[]
+ }}));
+ let count=null;
+ await page.route('**/v1/agent/stats',route=>route.fulfill({json:{
+  chainId:56,registryAddress:registry,status:count===null?'AWAITING_INDEX':'INDEXED',
+  uniquePassportAddresses:count,uniquePolicyAddresses:count,uniqueVerifiedAgentIdAddresses:count,
+  successfulBusinessTransactions:count===null?null:2,unknownAgentIdAddresses:count===null?null:0
+ }}));
+ await open(page,live+'/stats');
+ await expect(scope(page).getByRole('heading',{name:'On-chain Stats'})).toBeVisible();
+ await expect(scope(page).getByText('AWAITING_INDEX',{exact:true})).toBeVisible();
+ await expect(scope(page).getByText('0',{exact:true})).toHaveCount(0);
+ count=1;
+ await scope(page).getByRole('button',{name:'Refresh',exact:true}).click();
+ await expect(scope(page).getByText('INDEXED',{exact:true})).toBeVisible();
+ await expect(scope(page).getByText('2',{exact:true})).toBeVisible();
+ await expect(scope(page).getByText('Candidate Agent ID addresses',{exact:true})).toBeVisible();
 });

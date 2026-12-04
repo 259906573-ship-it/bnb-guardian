@@ -2,7 +2,7 @@ import '@fontsource-variable/geist';
 import './style.css';
 import { AGENT_GUARDIAN_VERSION } from '../src/version.js';
 import { shell, views } from './views.js';
-import { addressOk, NAME, HASH, pair, tx, esc, hrefFor, date } from './base.js';
+import { addressOk, NAME, HASH, pair, tx, esc, hrefFor, date, verifiedPassportName } from './base.js';
 
 const storage={get(key){try{return localStorage.getItem(key);}catch{return null;}},set(key,value){try{localStorage.setItem(key,value);}catch{}}};
 const routes=new Set(Object.keys(views));
@@ -64,6 +64,7 @@ function navigate(href,{pop=false}={}){
    const address=sharedAddress(target);
    if(address)void readRecord('passport',address);
  }
+ if(next==='stats'&&state.ready)void loadStats();
  const id=target.hash.slice(1);
  if(id&&/^[a-z0-9-]+$/i.test(id))document.getElementById(id)?.scrollIntoView({block:'start'});
  else scrollTo(0,0);
@@ -174,6 +175,17 @@ function readRecord(type,value,job=type){
    }
    return row;
  },row=>{state[type]=row;});
+}
+
+function loadStats(){
+ const path='/v1/agent/stats';
+ state.stats=null;
+ return run('stats',path,async signal=>{
+   const row=await jsonFetch(path,{signal});
+   if(row.chainId!==56||!['INDEXED','PARTIAL','AWAITING_INDEX','NOT_DEPLOYED'].includes(row.status)||
+     (row.registryAddress&&row.registryAddress.toLowerCase()!==state.config.registryAddress?.toLowerCase()))throw new Error('STATS_BINDING');
+   return row;
+ },row=>{state.stats=row;});
 }
 
 function invalidatePrecheck(message=null){
@@ -292,13 +304,6 @@ async function clipboard(value){
   if(document.execCommand('copy'))toast(tx(state,'copied'));else toast(t('Copy unavailable. Select and copy the text.','无法自动复制，请选中文本手动复制。'));
   box.remove();}
 }
-function shareName(){
- const address=state.passport?.address?.toLowerCase();
- if(state.passport?.identity?.agentName)return state.passport.identity.agentName;
- if(state.identity?.address?.toLowerCase()===address)return state.identity?.agentName;
- if(state.report?.walletAddress?.toLowerCase()===address)return state.report.agentIdentity?.agentName;
- return null;
-}
 function passportLink(record){
  if(record?.environment!=='BSC_MAINNET'||record.chainId!==56||!record.sourceContract||
     !addressOk(record.address)||!state.config.publicPassportOrigin)return null;
@@ -315,7 +320,8 @@ async function shareImage(){
  const link=passportLink(record);
  const local=record.environment==='LOCAL_MOCK';
  if(!local&&!link)return;
- const name=shareName();
+ const name=verifiedPassportName(state);
+ if(!local&&!name)return;
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=630;
  const ctx=canvas.getContext('2d');
  ctx.fillStyle='#0d1015';ctx.fillRect(0,0,1200,630);
@@ -333,6 +339,8 @@ async function shareImage(){
  ctx.font='21px sans-serif';ctx.fillText(t('Issued ','签发时间 ')+date(state,p.updatedAt??p.createdAt),76,447);
  ctx.fillText(local?tx(state,'demo'):tx(state,'live'),76,489);
  ctx.fillText(link?new URL(link).origin:t('Local demonstration record','本地演示记录'),76,540,630);
+ ctx.font='17px sans-serif';
+ ctx.fillText(t('Record status only. No wallet safety guarantee.','仅表示护照记录状态，不保证钱包安全。'),76,573,710);
  const img=new Image();img.src='/media/icon-512.png';await img.decode();
  if(link){
    const {default:qrcode}=await import('qrcode-generator');
@@ -355,6 +363,7 @@ app.addEventListener('click',event=>{
  if(a==='language'){state.lang=target.dataset.lang==='zh'?'zh':'en';storage.set('ag.language',state.lang);render();}
  if(a==='menu'){state.menu=!state.menu;render();}
  if(a==='retry')state.jobs[target.dataset.job]?.retry?.();
+ if(a==='refresh-stats'&&state.ready)void loadStats();
  if(a==='copy')void clipboard(target.dataset.copy);
  if(a==='download-report'&&state.report)download(JSON.stringify(state.report,null,2),'agent-guardian-report.json');
  if(a==='copy-report'&&state.report)void clipboard(JSON.stringify(state.report,null,2));
@@ -376,7 +385,9 @@ app.addEventListener('click',event=>{
  if(a==='share-text'){
    const p=state.passport?.record;
    const link=passportLink(state.passport);
-   if(p&&link)void clipboard(t('Verify this Agent Guardian passport','核验这份 Agent Guardian 安全护照')+' · '+(shareName()??t('Agent ID record','Agent ID 记录'))+' · '+p.reportHash.slice(0,14)+'… '+link);
+   const language={lang:target.dataset.shareLang==='zh'?'zh':'en'};
+   const name=verifiedPassportName(state)??pair(language,'Agent ID record','Agent ID 记录');
+   if(p&&link)void clipboard(pair(language,'Verify this Agent Guardian Passport','核验这份 Agent Guardian 安全护照')+' · '+name+' · '+tx(language,p.reportType)+' · '+tx(language,state.passport.status)+' · BNB Smart Chain\n'+pair(language,'This records passport status. It does not certify wallet safety.','护照仅记录登记状态，不代表钱包安全认证。')+'\n'+link);
  }
 });
 app.addEventListener('submit',event=>{
@@ -425,6 +436,7 @@ try{
  if(state.route==='dashboard'&&state.address)void scan(state.address);
  else if(state.route==='passport'&&sharedAddress(new URL(location.href)))void readRecord('passport',sharedAddress(new URL(location.href)));
  else if(['passport','policy'].includes(state.route)&&state.address)void readRecord(state.route,state.address);
+ else if(state.route==='stats')void loadStats();
  render();
 }catch{toast(t('Runtime information is unavailable. Retry a query when the server is ready.','运行环境信息不可用，待服务就绪后重试。'));}
 if('serviceWorker' in navigator)void navigator.serviceWorker.register('/sw.js').catch(()=>{});

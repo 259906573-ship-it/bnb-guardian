@@ -1,0 +1,75 @@
+{
+  "appVersion": "V1.0.4",
+  "chainId": 56,
+  "officialAgentId": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+  "compiler": "0.8.34+commit.80d5c536",
+  "optimizer": {
+    "enabled": true,
+    "runs": 200
+  },
+  "evmVersion": "cancun",
+  "contract": "project/contracts/AgentGuardianRegistry.sol:AgentGuardianRegistry",
+  "constructor": [
+    "identityContract",
+    "initialOwner"
+  ],
+  "administratorConfirmed": false,
+  "creationBytecodeKeccak256": "0x751d6331d7028c528d90a1a4ba2fc94c6e99a6eb3d173d9fd1c38c29fcd839dd",
+  "runtimeTemplateKeccak256": "0xcc3eb93ff50971caf46cfdd846a9f9a2a5a9d80ac5023d51cdd3560802c925f7",
+  "runtimeImmutables": {
+    "3502": [
+      {
+        "length": 32,
+        "start": 6899
+      }
+    ],
+    "3504": [
+      {
+        "length": 32,
+        "start": 6857
+      }
+    ],
+    "3506": [
+      {
+        "length": 32,
+        "start": 6815
+      }
+    ],
+    "3508": [
+      {
+        "length": 32,
+        "start": 6980
+      }
+    ],
+    "3510": [
+      {
+        "length": 32,
+        "start": 7020
+      }
+    ],
+    "3513": [
+      {
+        "length": 32,
+        "start": 5542
+      }
+    ],
+    "3516": [
+      {
+        "length": 32,
+        "start": 5592
+      }
+    ],
+    "8002": [
+      {
+        "length": 32,
+        "start": 905
+      },
+      {
+        "length": 32,
+        "start": 2215
+      }
+    ]
+  },
+  "standardInputSha256": "e2569bfefeaeb902b46bbf5e87ee5f128c6bde84ed945ddc276a234939733354",
+  "deploymentStatus": "NOT_DEPLOYED"
+}

@@ -1,4 +1,8 @@
-# Agent Guardian V1.0.0 部署准备
+# Agent Guardian Registry 部署
+
+## BSC 主网已部署产物
+
+Registry `0xDCe03257Eb55071257a64a5ba255563dE8d566f9` 已在 Chain 56 部署。`mainnet/registry-manifest.json` 是部署前的原始编译冻结记录，保留当时字段。链上状态、部署者、管理员、费用、Runtime Hash 和 BscScan 链接以主网部署记录为准。 [主网部署记录](mainnet/deployment.json) · [真实业务证据](mainnet/business-evidence.json)
 
 本目录的 ABI 由 `npm run export:abi` 从 Hardhat 编译结果生成。工具链为 Node.js 22.13+、Hardhat 3、Solidity 0.8.34、OpenZeppelin 5，优化器 200 runs 和 EVM Cancun。Hardhat 保持现有 Node/ethers 工程与测试入口一致，固定 npm 编译器可离线复现。BSC Tycho 已支持所需的 MCOPY 指令。
 
