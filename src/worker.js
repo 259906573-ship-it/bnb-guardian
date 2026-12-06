@@ -9,6 +9,7 @@ import {servePagesSite,siteAssetPath} from './site-routing.js';
 import {lookupNamedIdentity,NAME_PATTERN} from './site-identity.js';
 import {TOKENS} from './security/catalog.js';
 import {readParticipationStats} from './participation-stats.js';
+import {readAgentTraffic,recordAgentEntry} from './agent-traffic.js';
 import {VERSION,SEMVER} from './version.js';
 import {isSecurityTool,parseSecurityQuery,securityRoutes,securityService,securityTools} from './security/service.js';
 
@@ -78,7 +79,7 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
  }
  return {
   async scheduled(controller,env){await monitor(env,controller.scheduledTime);},
-  async fetch(request,env){
+  async fetch(request,env,ctx){
    try{
     const u=new URL(request.url),base=canonical(request,env);
     if(env.AGENT_SECURITY_MODE==='local'&&!allowLocalSecurity)return response(503,{error:'LOCAL_SECURITY_ENVIRONMENT_DISABLED'});
@@ -87,7 +88,14 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
     // When a canonical URL is configured, reject alternate-host requests.
     if(env.PUBLIC_BASE_URL&&u.origin!==base)return response(403,{error:'HOST_DENIED'});
     const asset=env.ASSETS?siteAssetPath(request):null;
-    if(asset)return servePagesSite(request,env.ASSETS,asset);
+    if(asset){
+     const page=await servePagesSite(request,env.ASSETS,asset);
+     if(asset==='/agents.html'){
+      const visit=recordAgentEntry(request,page,env,now());
+      if(ctx)ctx.waitUntil(visit);else await visit;
+     }
+     return page;
+    }
     if(request.method==='GET'&&u.pathname==='/v1/ui/config'){
      let registryAddress=null;
      try{registryAddress=agentAddress(env.AGENT_GUARDIAN_REGISTRY_ADDRESS);}catch{}
@@ -96,8 +104,9 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
     }
     if(!await allowed(request,env,now()))return response(429,{error:'RATE_LIMIT'});
     if(request.method==='GET'&&u.pathname==='/v1/agent/stats'){
-     const data=await readParticipationStats(env,now());
-     return response(data.status==='UNAVAILABLE'?503:200,data);
+     const time=now();
+     const [data,traffic]=await Promise.all([readParticipationStats(env,time),readAgentTraffic(env,time)]);
+     return response(data.status==='UNAVAILABLE'?503:200,{...data,traffic});
     }
     if(request.method==='GET'&&u.pathname==='/v1/ui/identity'){
      const names=u.searchParams.getAll('name'), addresses=u.searchParams.getAll('address');

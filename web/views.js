@@ -35,7 +35,7 @@ export function shell(s,body){
    </header>
    <main id="main" tabindex="-1">${body}</main>
    <footer class="footer"><div class="frame"><div class="footer-main"><a class="brand" href="/" data-nav><img src="/media/icon-192.png" alt="" width="30" height="30">Agent Guardian</a>
-   <div class="footer-links">${ext(GITHUB,'GitHub')}<a href="/quick-start#user-guide" data-nav>${pair(s,'User guide','使用教程')}</a><a href="/stats" data-nav>${esc(tx(s,'stats'))}</a><a href="/developers" data-nav>${pair(s,'API Documentation','API 文档')}</a>
+   <div class="footer-links">${ext(GITHUB,'GitHub')}<a href="/quick-start#user-guide" data-nav>${pair(s,'User guide','使用教程')}</a><a href="/stats" data-nav>${esc(tx(s,'stats'))}</a><a href="/agents">${pair(s,'Agent access','Agent 接入')}</a><a href="/developers" data-nav>${pair(s,'API Documentation','API 文档')}</a>
    ${s.config.registryAddress&&s.config.environment!=='LOCAL_MOCK'?explorer(s,s.config.registryAddress,s.config.environment):`<span>${pair(s,'Smart Contract','智能合约')} · ${esc(s.config.environment==='LOCAL_MOCK'?pair(s,'Local Registry','本地 Registry'):tx(s,'notDeployed'))}</span>`}
    ${ext('https://docs.bnbchain.org/','BNB Chain')}<a href="#disclaimer">${pair(s,'Security Disclaimer','安全声明')}</a><span class="mono">${AGENT_GUARDIAN_VERSION}</span></div></div>
    <p id="disclaimer">${esc(tx(s,'disclaimer'))}</p></div></footer>`;
@@ -65,7 +65,7 @@ function landing(s){
   <section class="frame landing-section"><div class="landing-heading"><div class="eyebrow">${pair(s,'Capabilities','核心能力')}</div><h2>${pair(s,'Verify, inspect and review','从身份核验到交易审查')}</h2><p>${pair(s,'Trace checks to the observed network, block and scope.','每项检查都有可追溯的网络、区块和覆盖范围。')}</p></div>
    <div class="feature-grid">${FEATURES.map(([key,icon,text])=>`<a class="feature-card" href="${pathMap[key]}" data-nav><span class="feature-icon" aria-hidden="true">${icon}</span><h3>${esc(pair(s,...featureLabel[key]))}</h3><p>${esc(pair(s,...text))}</p></a>`).join('')}</div>
   </section><section class="frame landing-section workflow"><div class="landing-heading"><div class="eyebrow">${pair(s,'Workflow','工作流程')}</div><h2>${pair(s,'From identity to transaction review','从验证身份到审查交易')}</h2></div><ol class="step-list">${steps.map(label=>`<li>${esc(label)}</li>`).join('')}</ol></section>
-  <section class="frame landing-section dev-banner"><div><div class="eyebrow">${pair(s,'Developer access','开发者接入')}</div><h2>${pair(s,'Add a precheck to your agent','给你的 Agent 加一道预检查')}</h2><p>${pair(s,'Call the same deterministic checks from HTTP or MCP and handle the returned decision.','通过 HTTP 或 MCP 调用同一套确定性规则，并处理返回的决策。')}</p>${nav(s,'/developers',tx(s,'explore'),'primary')}</div>
+  <section class="frame landing-section dev-banner"><div><div class="eyebrow">${pair(s,'Developer access','开发者接入')}</div><h2>${pair(s,'Add a precheck to your agent','给你的 Agent 加一道预检查')}</h2><p>${pair(s,'Call the same deterministic checks from HTTP or MCP and handle the returned decision.','通过 HTTP 或 MCP 调用同一套确定性规则，并处理返回的决策。')}</p><div class="actions"><a class="button primary" href="/agents">${pair(s,'Integrate an agent','接入 Agent')}</a>${nav(s,'/developers',tx(s,'explore'))}</div></div>
     <div><pre>${esc(snippet+'\ncurl "'+location.origin+'/v1/agent/verify?address=0x000000000000000000000000000000000000dEaD"')}</pre><pre>${esc('{"jsonrpc":"2.0","id":1,"method":"tools/list"}')}</pre></div>
   </section>
  </div>`;
@@ -240,6 +240,13 @@ function statsView(s){
   ['uniquePolicyAddresses','Policy registrants','Policy 登记地址'],['successfulBusinessTransactions','Successful business transactions','成功业务交易'],
   ['unknownAgentIdAddresses','Historical identity checks unresolved','历史身份未核实地址']];
  const count=key=>Number.isSafeInteger(row?.[key])&&row[key]>=0?new Intl.NumberFormat(s.lang).format(row[key]):'—';
+ const recent=Array.isArray(row?.dailyNewAgents)?row.dailyNewAgents.slice(-14):null;
+ const repeat=row?.repeatUsage;
+ const percent=Number.isSafeInteger(repeat?.rateBasisPoints)?new Intl.NumberFormat(s.lang,{style:'percent',maximumFractionDigits:2}).format(repeat.rateBasisPoints/10000):'—';
+ const traffic=row?.traffic;
+ const channels={binance:['Binance / BNB Chain','Binance / BNB Chain'],github:['GitHub','GitHub'],x:['X','X'],
+  ai:['AI assistants','AI 助手'],search:['Search','搜索'],internal:['Internal','站内'],
+  other_external:['Other external','其他外部来源'],direct_or_unattributed:['Direct or unattributed','直接访问或来源未知']};
  return `<div class="frame product">${title('',tx(s,'stats'),pair(s,'Confirmed mainnet activity from the Agent Guardian Registry.','Agent Guardian Registry 已确认的主网交互。'))}
  <section class="panel">${requestState(s,'stats')}
  <dl class="kv-grid">${fields.map(([key,en,zh])=>k(pair(s,en,zh),esc(count(key)))).join('')}
@@ -247,7 +254,15 @@ function statsView(s){
  ${k(pair(s,'Window','统计窗口'),esc(date(s,row?.windowStart)+' → '+date(s,row?.windowEnd)))}${k(tx(s,'status'),esc(row?.status??'—'))}
  ${k(pair(s,'Registry','登记合约'),explorer(s,row?.registryAddress,'BSC_MAINNET'))}</dl>
  <p class="muted">${pair(s,'Project snapshot of successful, directly recorded on-chain business events. Candidate addresses are deduplicated. The organizers determine official eligibility.','这是项目对已成功上链的业务事件和回执做的快照，候选地址按钱包去重。正式资格由主办方判定。')}</p>
- <div class="actions">${btn('refresh-stats',pair(s,'Refresh','刷新'),'tiny')}<a class="button tiny" href="/v1/agent/stats">${pair(s,'View JSON','查看 JSON')}</a></div></section></div>`;
+ <div class="actions">${btn('refresh-stats',pair(s,'Refresh','刷新'),'tiny')}<a class="button tiny" href="/v1/agent/stats">${pair(s,'View JSON','查看 JSON')}</a></div></section>
+ <div class="two-col"><section class="panel"><h2>${pair(s,'Agent activity','Agent 活跃度')}</h2>
+ <dl class="kv-grid">${k(pair(s,'Repeat usage','重复使用率'),esc(percent))}</dl>
+ <p class="muted">${pair(s,'Share of verified addresses with successful activity on two or more UTC dates. Daily first-time users are shown for the last 14 indexed dates.','核验地址在两个或以上 UTC 日期成功交互的比例。下方显示最近 14 个已索引日期的首次交互人数。')}</p>
+ ${recent?table([pair(s,'Date (UTC)','日期（UTC）'),pair(s,'New agents','新增 Agent')],recent.map(item=>[esc(item.date),esc(item.count)])):`<p class="muted">${tx(s,'missing')}</p>`}
+ </section><section class="panel"><h2>${pair(s,'Agent access sources','Agent 接入来源')}</h2>
+ <p class="muted">${pair(s,'Aggregate /agents page requests over 30 UTC dates. Source is inferred from the referrer when available. Counts may include crawlers and repeat requests.','最近 30 个 UTC 日期内 /agents 页面请求汇总。按可用的来源头分类，可能包含爬虫和重复请求。')}</p>
+ ${traffic?.status==='AVAILABLE'?(traffic.sources.length?table([pair(s,'Source','来源'),pair(s,'Requests','请求量')],traffic.sources.map(item=>[esc(pair(s,...(channels[item.source]??channels.other_external))),esc(item.requests)])):`<p class="muted">${pair(s,'No requests recorded yet.','尚无记录。')}</p>`):`<p class="muted">${tx(s,'missing')}</p>`}
+ </section></div></div>`;
 }
 
 export const views={overview:landing,verify:verifyView,dashboard:dashboardView,scan:scanView,passport:passportView,policy:policyView,precheck:precheckView,developers:developerView,activate:activationView,'quick-start':quickStartView,stats:statsView};

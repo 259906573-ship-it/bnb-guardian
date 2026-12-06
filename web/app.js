@@ -26,7 +26,7 @@ function toast(message){
 function render(){
  document.documentElement.lang=state.lang==='zh'?'zh-Hans':'en';
  document.querySelector('.skip').textContent=t('Skip to content','跳到主要内容');
- document.title=(state.route==='overview'?'Agent Guardian':tx(state,state.route)+' · Agent Guardian')+' · '+AGENT_GUARDIAN_VERSION;
+ document.title=(state.route==='overview'?'Agent Guardian | AI Agent Security on BNB Chain':tx(state,state.route)+' · Agent Guardian')+' · '+AGENT_GUARDIAN_VERSION;
  app.innerHTML=shell(state,views[state.route](state));
  refreshExpiry();
 }

@@ -92,6 +92,10 @@ img{display:block;max-width:100%;object-fit:contain}
 .dev-banner{margin-bottom:60px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:20px;border:1px solid #4a4534;border-radius:18px;background:#191d24}
 .dev-banner>div{min-width:0}.dev-banner .button{margin-top:17px}.dev-banner pre+pre{margin-top:9px}
 .product{padding-block:36px 54px;min-height:66vh}
+.agent-access .section-title{max-width:850px}
+.agent-access .panel p,.agent-access .panel pre{margin-block:10px}
+.agent-access .two-col .panel{height:100%}
+.agent-access .kv-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .section-title{margin-bottom:23px}
 .section-title h1{font-size:clamp(2rem,4.5vw,3.75rem);margin-top:6px;font-weight:720}
 .section-title p{max-width:74ch;margin-top:9px;color:var(--muted)}

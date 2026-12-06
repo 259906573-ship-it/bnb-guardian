@@ -1,4 +1,10 @@
-# Agent Guardian V1.0.5 开发进度
+# Agent Guardian V1.0.6 开发进度
+
+## Agent 接入
+
+V1.0.6 提供可直接抓取的 `/agents`、`/agent.json`、`/llms.txt`、`/SKILL.md` 和冻结 ABI。Agent 可用 Chain 56 运行时代码哈希核对来源，再通过只读 RPC、HTTP 或 MCP 验证身份、检查风险和审查未签名提案。Chain 56 继续使用 V1.0.4 Registry。 [接入说明](DEVELOPER_QUICKSTART.md)
+
+链上统计增加 UTC 日新增及跨日复用率。独立 Pages 可采集 `/agents` 的汇总来源类别。访问计数与链上用户、交易及比赛资格分开。
 
 ## Phase 08–09
 

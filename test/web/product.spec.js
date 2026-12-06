@@ -48,6 +48,29 @@ test('desktop landing and actual favicon/PWA assets hold CSP and branding',async
  await capture(page,'01-desktop-landing');
 });
 
+test('Agent discovery is crawlable and serves the frozen Chain 56 ABI and machine resources',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const docs=await page.goto(live+'/agents');
+ expect(docs.ok()).toBeTruthy();
+ await expect(page.getByRole('heading',{name:'Agent Security on BNB Chain'})).toBeVisible();
+ await noOverflow(page,'Agent access on mobile');
+ const manifest=await page.request.get(live+'/agent.json');
+ expect(manifest.headers()['content-type']).toContain('application/json');
+ const data=await manifest.json();
+ expect(data.contract.chainId).toBe(56);
+ expect(data.contract.address).toBe('0xDCe03257Eb55071257a64a5ba255563dE8d566f9');
+ expect(data.fees.reads.networkFeeWei).toBe('0');
+ expect(data.mcp.tools.every(tool=>tool.annotations.readOnlyHint)).toBe(true);
+ for(const route of ['/llms.txt','/SKILL.md']){
+  const response=await page.request.get(live+route);
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()['content-type']).toContain('text/plain');
+  expect(await response.text()).toContain('BNB Chain');
+ }
+ const abi=await (await page.request.get(live+new URL(data.contract.abi).pathname)).json();
+ expect(abi.find(item=>item.name==='hasAgentId').stateMutability).toBe('view');
+});
+
 test('live Verify accepts address and official name association, then scans the same real holder',async({page})=>{
  test.skip(!holder,'A public Chain 56 Agent ID holder address is required for live verification');
  await open(page,live+'/verify');

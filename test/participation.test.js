@@ -7,6 +7,7 @@ import { collectParticipation } from '../scripts/security/participation.js';
 import { localStore } from '../src/local-store.js';
 import { createWorker } from '../src/worker.js';
 import { PARTICIPATION_KEY,participationSummary } from '../src/participation-stats.js';
+import { readAgentTraffic,recordAgentEntry } from '../src/agent-traffic.js';
 
 const registry='0x'+'1'.repeat(40), agent='0x'+'2'.repeat(40), digest='0x'+'f'.repeat(64);
 const iface=new Interface(abi);
@@ -63,6 +64,38 @@ test('missing historical Agent ID evidence is kept unknown',async()=>{
  assert.equal(report.eligibleAgentIdCandidates,0);
  assert.equal(report.membershipUnknown,1);
  assert.equal(report.completeMembershipEvidence,false);
+});
+
+test('daily first use and repeat usage deduplicate verified addresses and UTC days',async()=>{
+ const report=await collectParticipation(interval,mock(56));
+ const next='2027-01-16T02:00:00.000Z';
+ report.window.start='2027-01-15T08:00:00.000Z';
+ report.window.end=next;
+ report.evidence=report.evidence.map(row=>({...row,observedAt:report.window.start}));
+ const sameDay=participationSummary(report,Date.parse(next));
+ assert.deepEqual(sameDay.dailyNewAgents,[{date:'2027-01-15',count:1},{date:'2027-01-16',count:0}]);
+ assert.equal(sameDay.repeatUsage.rateBasisPoints,0);
+ report.evidence.push({...report.evidence[0],observedAt:'2027-01-16T01:00:00.000Z'});
+ assert.equal(participationSummary(report,Date.parse(next)).repeatUsage.rateBasisPoints,10_000);
+});
+
+test('Agent access traffic stores daily source aggregates without raw referrers',async t=>{
+ const db=localStore(':memory:');
+ t.after(()=>db.close());
+ const env={MONITOR_DB:db,AGENT_TRAFFIC_ENABLED:'true'};
+ const stamp=Date.parse('2026-12-06T00:00:00Z');
+ const worker=createWorker({now:()=>stamp});
+ env.ASSETS={fetch:async request=>new Response(request.method==='HEAD'?null:'Agent access')};
+ const request=(path,headers={})=>new Request('https://guardian.example'+path,
+  {headers:{accept:'text/html',...headers}});
+ assert.equal((await worker.fetch(request('/agents',{referer:'https://x.com/link?identity=discard'}),env)).status,200);
+ await worker.fetch(request('/agents/',{referer:'https://docs.github.com/page'}),env);
+ await worker.fetch(request('/agents',{'sec-purpose':'prefetch',referer:'https://binance.com/'}),env);
+ await recordAgentEntry(request('/agents',{referer:'https://claude.ai/'}),new Response(null,{status:404}),env,stamp);
+ const rows=await readAgentTraffic(env,stamp);
+ assert.deepEqual(rows.sources,[{source:'github',requests:1},{source:'x',requests:1}]);
+ const stored=await db.prepare('SELECT * FROM agent_entry_sources').all();
+ assert.equal(JSON.stringify(stored).includes('identity'),false);
 });
 
 test('public stats use only mainnet aggregates for the configured registry',async t=>{

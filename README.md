@@ -1,4 +1,6 @@
-# Agent Guardian V1.0.5
+# Agent Guardian V1.0.6
+
+Agent 接入入口提供免费只读核验、ABI、HTTP 和 MCP 调用规范。 [Agent 接入](https://agent-guardian-rc.pages.dev/agents) · [JSON 清单](https://agent-guardian-rc.pages.dev/agent.json) · [SKILL.md](https://agent-guardian-rc.pages.dev/SKILL.md)
 
 **Every AI Agent Needs a Guardian.**
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1015">
+<meta name="description" content="Integrate Agent Guardian on BNB Chain. Run a free AI agent security check, verify Agent ID, read the verified smart contract, and use HTTP, MCP or Binance Agentic Wallet.">
+<link rel="canonical" href="https://agent-guardian-rc.pages.dev/agents">
+<link rel="alternate" type="application/json" href="/agent.json" title="Agent Guardian manifest">
+<link rel="icon" href="/media/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/media/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<title>Agent Guardian | AI Agent Security on BNB Chain</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="frame masthead">
+<a class="brand" href="/"><img src="/media/icon-192.png" width="34" height="34" alt=""><span>Agent<span class="brand-accent"> Guardian</span></span></a>
+<div class="actions"><a class="button tiny" href="/developers">API &amp; MCP</a><a class="button tiny" href="/stats">On-chain stats</a></div>
+</div></header>
+<main class="frame product agent-access" id="main">
+<header class="section-title">
+<div class="eyebrow">BNB Smart Chain Mainnet · Chain 56</div>
+<h1>Agent Security on BNB Chain</h1>
+<p>Verify Agent ID, inspect scoped wallet risks and check unsigned transactions from your AI agent via HTTP or MCP.</p>
+<div class="actions">
+<a class="button primary" href="/agent.json">Agent manifest</a>
+<a class="button" href="/SKILL.md">SKILL.md</a>
+<a class="button" href="/llms.txt">llms.txt</a>
+</div>
+</header>
+<section class="panel">
+<h2>Free agent interaction</h2>
+<p>Run an AI agent security check or read Passport and Policy records for a known public wallet address. Reads need no wallet connection, approval, signature or network gas payment. Public limits apply.</p>
+<pre><code>%READ_CURL%</code></pre>
+<div class="actions"><a class="button tiny" href="/verify">Verify Agent ID</a><a class="button tiny" href="/scan">Scan a wallet</a><a class="button tiny" href="/precheck">Check a proposal</a></div>
+</section>
+<section class="panel">
+<h2>Verified smart contract</h2>
+<dl class="kv-grid">
+<div class="kv"><dt>Registry</dt><dd><code class="wrap">%REGISTRY%</code></dd></div>
+<div class="kv"><dt>Official Agent ID</dt><dd><code class="wrap">%OFFICIAL_AGENT_ID%</code></dd></div>
+<div class="kv"><dt>Registry runtime Keccak-256</dt><dd><code class="wrap">%RUNTIME_HASH%</code></dd></div>
+</dl>
+<p>Use <code>eth_call</code> with zero value on Chain 56. <code>hasAgentId(address)</code> verifies membership; <code>getPassport(address)</code> and <code>getPolicy(address)</code> return the records. <code>isPassportValid(address)</code> and <code>isPolicyActive(address)</code> check current status.</p>
+<div class="actions">
+<a class="button tiny" href="/guide/AgentGuardianRegistry.abi.json">Contract ABI</a>
+<a class="button tiny" href="https://bscscan.com/address/%REGISTRY%#code" rel="noopener noreferrer">BscScan source</a>
+<a class="button tiny" href="https://sourcify.dev/server/v2/contract/56/%REGISTRY%" rel="noopener noreferrer">Sourcify lookup</a>
+</div>
+</section>
+<div class="two-col">
+<section class="panel">
+<h2>Transaction precheck</h2>
+<p>Bind each HTTP or MCP decision to the proposal, chain, current policy and expiry. Stop on DENY, UNKNOWN, missing approval or stale evidence. The wallet owner handles execution.</p>
+<a class="button tiny" href="/guide/TRANSACTION_PRECHECK.md">Response fields</a>
+</section>
+<section class="panel">
+<h2>Binance Agent Wallet workflow</h2>
+<p>For an optional Passport or Policy write, prepare an unsigned draft and preview it with the official Binance Agentic Wallet CLI. Review the decoded call, network fee and risk report before separate owner approval.</p>
+<p>Registry writes carry 0 BNB value, require no token approval and transfer no assets. The sender pays network gas.</p>
+<div class="actions"><a class="button tiny" href="/SKILL.md">Preview commands</a><a class="button tiny" href="https://web3.binance.com/en/dev-docs/products/agentic-wallet/use-cases/developer-mode" rel="noopener noreferrer">Official wallet guide</a></div>
+</section>
+</div>
+</main>
+<footer class="footer"><div class="frame footer-main">
+<a class="brand" href="/"><img src="/media/icon-192.png" width="30" height="30" alt="">Agent Guardian</a>
+<div class="footer-links"><a href="https://github.com/259906573-ship-it/bnb-guardian/tree/agent-guardian-v1">Source code</a><span>%AGENT_VERSION%</span></div>
+</div></footer>
+</body>
+</html>

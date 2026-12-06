@@ -2,6 +2,7 @@ import http from 'node:http';
 import {createWorker} from './worker.js';
 import {localStore} from './local-store.js';
 import {readSiteAsset} from './site-node.js';
+import {recordAgentEntry} from './agent-traffic.js';
 import {VERSION} from './version.js';
 const port=Number(process.env.PORT||8797);
 const host=process.env.HOST||'127.0.0.1';
@@ -20,7 +21,9 @@ const server=http.createServer(async(req,res)=>{
   const headers=new Headers(req.headers);
   headers.set('CF-Connecting-IP',req.socket.remoteAddress||'local');
   const request=new Request(base+req.url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});
-  const r=await readSiteAsset(request)??await worker.fetch(request,env);res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
+  const asset=await readSiteAsset(request);
+  if(asset)await recordAgentEntry(request,asset,env,Date.now());
+  const r=asset??await worker.fetch(request,env);res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
  }catch{res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"REQUEST_UNAVAILABLE","transactionsSent":0}');}
 });
 server.requestTimeout=100000;server.headersTimeout=10000;
