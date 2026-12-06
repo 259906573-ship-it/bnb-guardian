@@ -51,8 +51,12 @@ The example represents an integrating agent. It reads the project owner's public
 
 The project receives public proposal data. Keep private keys, seed phrases, pairing codes and sessions out of HTTP and MCP inputs. Agent Guardian evaluates proposals. Your integration and the owner's wallet determine whether any later transaction is signed or sent.
 
+For owner-approved, zero-value Passport and Policy writes, see the [Registry integration guide](https://agent-guardian-rc.pages.dev/guide/REGISTRY_INTEGRATION.md). It covers the ABI fields, historical fees, wallet preview and receipt checks.
+
 ## Statistics
 
 The public stats API shows successful Registry business transactions and confirmed Agent ID candidates. Daily new agents are dated by their first verified business interaction in the indexed window (UTC). Repeat usage means verified addresses with successful activity on two or more UTC dates. For the latest confirmed chain snapshot, run `node scripts/security/participation.js --latest --summary`. The site shows the published snapshot timestamp. [Public stats](https://agent-guardian-rc.pages.dev/v1/agent/stats)
 
 The separate 30-day source aggregates describe HTML requests to `/agents`. The site groups available referrers into coarse categories and stores daily totals. Requests may include repeat visits or crawlers. Source counts serve only as traffic estimates. [Stats page](https://agent-guardian-rc.pages.dev/stats)
+
+`apiUsage` counts successfully returned public security calls across HTTP and MCP tools, including valid DENY or UNKNOWN decisions. The API reports the start of tracking and the most recent 30 UTC dates at most. Protocol discovery and statistics queries are excluded. Usage counts may include integration tests and repeat requests. Successful chain transactions and deduplicated Agent ID addresses are obtained from the separate Registry receipt index.

@@ -5,7 +5,7 @@ import { discoveryFiles,registryTemplate } from '../scripts/build-agent-discover
 
 const root=fileURLToPath(new URL('.',import.meta.url));
 const outDir=fileURLToPath(new URL('../dist-web/',import.meta.url));
-const guides=['API_REFERENCE.md','TRANSACTION_PRECHECK.md','MCP_INTEGRATION.md','AGENT_ID_INTEGRATION.md','SECURITY_SCORING.md','USER_GUIDE_EN.md','USER_GUIDE_CN.md','DEVELOPER_QUICKSTART.md'];
+const guides=['API_REFERENCE.md','TRANSACTION_PRECHECK.md','MCP_INTEGRATION.md','AGENT_ID_INTEGRATION.md','SECURITY_SCORING.md','USER_GUIDE_EN.md','USER_GUIDE_CN.md','DEVELOPER_QUICKSTART.md','REGISTRY_INTEGRATION.md'];
 const bundledNotices=[
   'ethers/LICENSE.md','@adraffy/ens-normalize/LICENSE','@noble/curves/LICENSE','@noble/hashes/LICENSE',
   'aes-js/LICENSE.txt','tslib/LICENSE.txt','tslib/CopyrightNotice.txt','ws/LICENSE','@fontsource-variable/geist/LICENSE'

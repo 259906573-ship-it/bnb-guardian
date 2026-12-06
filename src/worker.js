@@ -9,7 +9,7 @@ import {servePagesSite,siteAssetPath} from './site-routing.js';
 import {lookupNamedIdentity,NAME_PATTERN} from './site-identity.js';
 import {TOKENS} from './security/catalog.js';
 import {readParticipationStats} from './participation-stats.js';
-import {readAgentTraffic,recordAgentEntry} from './agent-traffic.js';
+import {readAgentApiUsage,readAgentTraffic,recordAgentCall,recordAgentEntry} from './agent-traffic.js';
 import {VERSION,SEMVER} from './version.js';
 import {isSecurityTool,parseSecurityQuery,securityRoutes,securityService,securityTools} from './security/service.js';
 
@@ -52,6 +52,7 @@ function publicPassportOrigin(env,base){
  return url.protocol==='https:'&&/^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+$/i.test(url.hostname)&&!url.hostname.endsWith('.localhost')?base:null;
 }
 const card=(base,env,active)=>metadata(base,env,active);
+const collectUsage=(task,ctx)=>ctx?ctx.waitUntil(task):task;
 
 // Dependency injection is used only by tests. Production always uses the real RPC.
 export function createWorker({allowLocalSecurity=false,createProvider=provider,readPosition=position,readBlock=atBlock,lookupAgent=verifyAgent,runSecurity=securityService,securityFetcher=fetch,modelFetcher=fetch,now=Date.now}={}){
@@ -90,10 +91,7 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
     const asset=env.ASSETS?siteAssetPath(request):null;
     if(asset){
      const page=await servePagesSite(request,env.ASSETS,asset);
-     if(asset==='/agents.html'){
-      const visit=recordAgentEntry(request,page,env,now());
-      if(ctx)ctx.waitUntil(visit);else await visit;
-     }
+     if(asset==='/agents.html')await collectUsage(recordAgentEntry(request,page,env,now()),ctx);
      return page;
     }
     if(request.method==='GET'&&u.pathname==='/v1/ui/config'){
@@ -105,8 +103,10 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
     if(!await allowed(request,env,now()))return response(429,{error:'RATE_LIMIT'});
     if(request.method==='GET'&&u.pathname==='/v1/agent/stats'){
      const time=now();
-     const [data,traffic]=await Promise.all([readParticipationStats(env,time),readAgentTraffic(env,time)]);
-     return response(data.status==='UNAVAILABLE'?503:200,{...data,traffic});
+     const [data,traffic,apiUsage]=await Promise.all([
+      readParticipationStats(env,time),readAgentTraffic(env,time),readAgentApiUsage(env,time)
+     ]);
+     return response(data.status==='UNAVAILABLE'?503:200,{...data,traffic,apiUsage});
     }
     if(request.method==='GET'&&u.pathname==='/v1/ui/identity'){
      const names=u.searchParams.getAll('name'), addresses=u.searchParams.getAll('address');
@@ -127,6 +127,7 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
      if(address&&!await allowAgentLookup(env,now()))return response(429,{error:'AGENT_VERIFY_RATE_LIMIT'});
      const data=await lookupAgent(address,{rpcUrl:env.AGENT_MAINNET_RPC_URL,now,fetcher:securityFetcher});
      const status={invalid_address:400,unavailable:503}[data.verificationStatus]??200;
+     if(status===200)await collectUsage(recordAgentCall(env,now(),'http','agent_verify'),ctx);
      return response(status,data);
     }
     if(Object.hasOwn(securityRoutes,u.pathname)){
@@ -136,6 +137,7 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
      try{input=method==='GET'?parseSecurityQuery(u.searchParams):JSON.parse(await boundedBody(request));}
      catch(error){return response(error.message==='BODY_TOO_LARGE'?413:400,{error:'INVALID_AGENT_INPUT'});}
      const result=await runSecurity(name,input,env,{now,fetcher:securityFetcher,modelFetcher,authorization:request.headers.get('Authorization')});
+     if(result.status===200)await collectUsage(recordAgentCall(env,now(),'http',name),ctx);
      return response(result.status,result.data);
     }
     if(request.method==='GET'&&u.pathname==='/healthz'){
@@ -196,6 +198,7 @@ export function createWorker({allowLocalSecurity=false,createProvider=provider,r
       const value=await runSecurity(x.params.name,x.params.arguments,env,{
        now,fetcher:securityFetcher,modelFetcher,lookupAgent,strict:true,authorization:request.headers.get('Authorization')
       });
+      if(value.status===200)await collectUsage(recordAgentCall(env,now(),'mcp',x.params.name),ctx);
       result={content:[{type:'text',text:json(value.data)}],...(value.status>=400?{isError:true}:{structuredContent:value.data})};
      }else return response(200,{jsonrpc:'2.0',id:x.id,error:{code:-32601,message:'Method not found'}});
      return response(200,{jsonrpc:'2.0',id:x.id,result});

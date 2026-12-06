@@ -1,4 +1,8 @@
-# Agent Guardian V1.0.6 开发进度
+# Agent Guardian V1.0.7 开发进度
+
+## Registry 接入与独立计数
+
+V1.0.7 公开 Passport 与 Policy 登记参数、真实回执费用和 Binance Agentic Wallet 确认流程。新增 HTTP/MCP 免费成功调用计数，与链上回执及去重 Agent ID 地址分别显示。调用统计从启用时开始，只保留日期、协议、工具和汇总次数。 [主网接入教程](REGISTRY_INTEGRATION.md) · [公开看板](https://agent-guardian-rc.pages.dev/stats)
 
 ## Agent 接入
 

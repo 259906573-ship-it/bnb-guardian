@@ -1,3 +1,5 @@
+import { isSecurityTool } from './security/service.js';
+
 const domains={
  binance:['binance.com','bnbchain.org'],
  github:['github.com','github.io'],
@@ -49,4 +51,43 @@ export async function readAgentTraffic(env,now) {
    .map(({source,requests})=>({source,requests}));
   return {...base,status:'AVAILABLE',windowStartDate:start,windowEndDate:end,sources:rows};
  }catch{return base;}
+}
+
+function apiStart(env,now) {
+ const value=env.AGENT_API_METRICS_SINCE;
+ const start=typeof value==='string'&&value.endsWith('Z')?Date.parse(value):NaN;
+ return enabled(env)&&Number.isFinite(start)&&start<=now?start:null;
+}
+
+export async function recordAgentCall(env,now,transport,tool) {
+ if(apiStart(env,now)===null)return;
+ try{
+  await env.MONITOR_DB.prepare(
+   'INSERT INTO agent_api_requests(day,transport,tool,requests) VALUES(?,?,?,1) ON CONFLICT(day,transport,tool) DO UPDATE SET requests=requests+1'
+  ).bind(date(now),transport,tool).run();
+ }catch{
+  // Public checks can still complete if their usage counter is unavailable.
+ }
+}
+
+export async function readAgentApiUsage(env,now) {
+ const start=apiStart(env,now);
+ const base={status:'DISABLED',scope:'SUCCESSFUL_PUBLIC_SECURITY_CALLS',requests:null,
+  transports:null,tools:null,trackingStartedAt:null,windowStartDate:null,windowEndDate:null};
+ if(start===null)return base;
+ const windowStartDate=date(Math.max(start,now-29*86_400_000)),windowEndDate=date(now);
+ const period={trackingStartedAt:new Date(start).toISOString(),windowStartDate,windowEndDate};
+ try{
+  const {results}=await env.MONITOR_DB.prepare(
+   'SELECT transport,tool,SUM(requests) AS requests FROM agent_api_requests WHERE day BETWEEN ? AND ? GROUP BY transport,tool ORDER BY transport,tool'
+  ).bind(windowStartDate,windowEndDate).all();
+  const transports={http:0,mcp:0},tools=[];
+  for(const {transport,tool,requests} of results){
+   if(!Object.hasOwn(transports,transport)||!isSecurityTool(tool)||!Number.isSafeInteger(requests)||requests<1)
+    throw new Error('INVALID_API_USAGE');
+   transports[transport]+=requests;
+   tools.push({transport,tool,requests});
+  }
+  return {...base,...period,status:'AVAILABLE',requests:transports.http+transports.mcp,transports,tools};
+ }catch{return {...base,...period,status:'UNAVAILABLE'};}
 }

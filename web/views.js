@@ -244,6 +244,7 @@ function statsView(s){
  const repeat=row?.repeatUsage;
  const percent=Number.isSafeInteger(repeat?.rateBasisPoints)?new Intl.NumberFormat(s.lang,{style:'percent',maximumFractionDigits:2}).format(repeat.rateBasisPoints/10000):'—';
  const traffic=row?.traffic;
+ const api=row?.apiUsage;
  const channels={binance:['Binance / BNB Chain','Binance / BNB Chain'],github:['GitHub','GitHub'],x:['X','X'],
   ai:['AI assistants','AI 助手'],search:['Search','搜索'],internal:['Internal','站内'],
   other_external:['Other external','其他外部来源'],direct_or_unattributed:['Direct or unattributed','直接访问或来源未知']};
@@ -255,7 +256,12 @@ function statsView(s){
  ${k(pair(s,'Registry','登记合约'),explorer(s,row?.registryAddress,'BSC_MAINNET'))}</dl>
  <p class="muted">${pair(s,'Project snapshot of successful, directly recorded on-chain business events. Candidate addresses are deduplicated. The organizers determine official eligibility.','这是项目对已成功上链的业务事件和回执做的快照，候选地址按钱包去重。正式资格由主办方判定。')}</p>
  <div class="actions">${btn('refresh-stats',pair(s,'Refresh','刷新'),'tiny')}<a class="button tiny" href="/v1/agent/stats">${pair(s,'View JSON','查看 JSON')}</a></div></section>
- <div class="two-col"><section class="panel"><h2>${pair(s,'Agent activity','Agent 活跃度')}</h2>
+ <section class="panel"><h2>${pair(s,'Free API usage','免费 API 调用')}</h2>
+ <dl class="kv-grid">${k(pair(s,'Successful calls','成功调用'),esc(api?.requests??'—'))}
+ ${k('HTTP',esc(api?.transports?.http??'—'))}${k('MCP',esc(api?.transports?.mcp??'—'))}
+ ${k(pair(s,'From (UTC)','起始日期（UTC）'),esc(api?.windowStartDate??'—'))}</dl>
+ <p class="muted">${pair(s,'Successful read-only calls over up to 30 UTC dates, since tracking began. Results include policy decisions such as DENY.','从启用统计开始，汇总最近最多 30 个 UTC 日期内成功返回的只读请求。策略拒绝等正常返回也计入。')}</p>
+ </section><div class="two-col"><section class="panel"><h2>${pair(s,'Agent activity','Agent 活跃度')}</h2>
  <dl class="kv-grid">${k(pair(s,'Repeat usage','重复使用率'),esc(percent))}</dl>
  <p class="muted">${pair(s,'Share of verified addresses with successful activity on two or more UTC dates. Daily first-time users are shown for the last 14 indexed dates.','核验地址在两个或以上 UTC 日期成功交互的比例。下方显示最近 14 个已索引日期的首次交互人数。')}</p>
  ${recent?table([pair(s,'Date (UTC)','日期（UTC）'),pair(s,'New agents','新增 Agent')],recent.map(item=>[esc(item.date),esc(item.count)])):`<p class="muted">${tx(s,'missing')}</p>`}

@@ -98,6 +98,35 @@ test('Agent access traffic stores daily source aggregates without raw referrers'
  assert.equal(JSON.stringify(stored).includes('identity'),false);
 });
 
+test('free API usage separates HTTP and MCP decisions from chain stats and excludes discovery and errors',async t=>{
+ const db=localStore(':memory:');
+ t.after(()=>db.close());
+ const time=Date.parse('2026-12-06T02:00:00Z');
+ const env={MONITOR_DB:db,AGENT_GUARDIAN_REGISTRY_ADDRESS:registry,AGENT_TRAFFIC_ENABLED:'true',
+  AGENT_API_METRICS_SINCE:'2026-12-06T01:59:00.000Z'};
+ const worker=createWorker({now:()=>time,lookupAgent:async address=>({verificationStatus:address?'verified_holder':'invalid_address'}),
+  runSecurity:async(name,input)=>input.invalid?{status:400,data:{error:'INVALID_INPUT'}}:{status:200,data:{decision:'DENY',broadcast:false}}});
+ const call=(path,body)=>worker.fetch(new Request('https://guardian.example'+path,{
+  ...(body?{method:'POST',body:JSON.stringify(body)}:{})
+ }),env);
+ assert.equal((await call('/v1/agent/verify?address='+agent)).status,200);
+ assert.equal((await call('/v1/agent/verify?address=invalid')).status,400);
+ for(const [method,params] of [['tools/list',{}],['tools/call',{name:'agent_transaction_precheck',arguments:{}}],
+  ['tools/call',{name:'agent_transaction_precheck',arguments:{invalid:true}}]]){
+  assert.equal((await call('/mcp',{jsonrpc:'2.0',id:1,method,params})).status,200);
+ }
+ for(let i=0;i<2;i++){
+  const {apiUsage,successfulBusinessTransactions,uniqueVerifiedAgentIdAddresses}=await (await call('/v1/agent/stats')).json();
+  assert.equal(apiUsage.status,'AVAILABLE');
+  assert.equal(apiUsage.requests,2);
+  assert.deepEqual(apiUsage.transports,{http:1,mcp:1});
+  assert.deepEqual(apiUsage.tools,[{transport:'http',tool:'agent_verify',requests:1},
+   {transport:'mcp',tool:'agent_transaction_precheck',requests:1}]);
+  assert.equal(successfulBusinessTransactions,null);
+  assert.equal(uniqueVerifiedAgentIdAddresses,null);
+ }
+});
+
 test('public stats use only mainnet aggregates for the configured registry',async t=>{
  const db=localStore(':memory:');
  t.after(()=>db.close());

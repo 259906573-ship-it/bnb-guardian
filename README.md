@@ -1,6 +1,8 @@
-# Agent Guardian V1.0.6
+# Agent Guardian V1.0.7
 
 Agent 接入入口提供免费只读核验、ABI、HTTP 和 MCP 调用规范。 [Agent 接入](https://agent-guardian-rc.pages.dev/agents) · [JSON 清单](https://agent-guardian-rc.pages.dev/agent.json) · [SKILL.md](https://agent-guardian-rc.pages.dev/SKILL.md)
+
+Passport 与 Policy 登记流程、历史费用和双平台源码验证结果可在 [Registry 主网接入教程](docs/REGISTRY_INTEGRATION.md) 查阅。
 
 **Every AI Agent Needs a Guardian.**
 

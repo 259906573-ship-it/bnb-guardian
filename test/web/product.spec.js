@@ -69,6 +69,10 @@ test('Agent discovery is crawlable and serves the frozen Chain 56 ABI and machin
  }
  const abi=await (await page.request.get(live+new URL(data.contract.abi).pathname)).json();
  expect(abi.find(item=>item.name==='hasAgentId').stateMutability).toBe('view');
+ expect(data.contract.verification.sourcify).toBe('exact_match');
+ const guide=await page.request.get(live+new URL(data.links.registryIntegrationGuide).pathname);
+ expect(guide.ok()).toBeTruthy();
+ expect(await guide.text()).toContain('0.00003405518358193 BNB');
 });
 
 test('live Verify accepts address and official name association, then scans the same real holder',async({page})=>{
